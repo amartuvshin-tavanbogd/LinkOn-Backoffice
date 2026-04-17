@@ -1,0 +1,2104 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LinkOn — iPaaS Backoffice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Palette */
+  --bg: #f8f5ec;
+  --bg-surface: #ffffff;
+  --bg-subtle: #eee8d8;
+  --bg-hover: #f2ecdd;
+  --bg-sidebar: #18171a;
+  --bg-sidebar-hover: #232126;
+  --text: #131312;
+  --text-inverse: #f5f2ea;
+  --text-muted: #686560;
+  --text-subtle: #a29d93;
+  --border: #e2dcc9;
+  --border-strong: #cfc7ad;
+  --border-subtle: #ece6d5;
+  --border-sidebar: #2a272d;
+  --accent: #c2410c;
+  --accent-hover: #9a3412;
+  --accent-soft: #fdf1e6;
+  --accent-border: #f5c9a3;
+  --success: #16653c;
+  --success-soft: #dbf3e1;
+  --success-dot: #16a34a;
+  --warning: #854d0e;
+  --warning-soft: #fdf1c9;
+  --error: #9b1c1c;
+  --error-soft: #fde2e2;
+  --info: #1d4ed8;
+  --info-soft: #dde5fb;
+
+  /* Typography */
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
+
+  /* Radii */
+  --r-sm: 6px;
+  --r: 8px;
+  --r-lg: 12px;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(19, 19, 18, 0.04);
+  --shadow-sm: 0 2px 4px rgba(19, 19, 18, 0.05), 0 1px 2px rgba(19, 19, 18, 0.03);
+  --shadow-md: 0 4px 12px rgba(19, 19, 18, 0.08), 0 2px 4px rgba(19, 19, 18, 0.04);
+  --shadow-lg: 0 12px 36px rgba(19, 19, 18, 0.12), 0 4px 8px rgba(19, 19, 18, 0.05);
+  --shadow-accent: 0 4px 12px rgba(194, 65, 12, 0.18);
+  --shadow-focus: 0 0 0 3px var(--accent-soft);
+
+  /* Motion */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-fast: 120ms;
+  --t-base: 180ms;
+  --t-slow: 280ms;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+  font-feature-settings: 'cv11', 'ss01', 'ss03';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+  letter-spacing: -0.005em;
+}
+
+button { font-family: inherit; font-size: inherit; }
+a { color: inherit; text-decoration: none; }
+input, select, textarea { font-family: inherit; }
+.mono, .tabnum { font-variant-numeric: tabular-nums; }
+
+.app { display: grid; grid-template-columns: 248px 1fr; height: 100vh; }
+
+/* ==================== SIDEBAR ==================== */
+.sidebar {
+  background: var(--bg-sidebar);
+  color: var(--text-inverse);
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--border-sidebar);
+  overflow-y: auto;
+}
+.sidebar::-webkit-scrollbar { width: 3px; }
+.sidebar::-webkit-scrollbar-thumb { background: #3a373f; }
+
+.sidebar-brand {
+  padding: 18px 16px;
+  display: flex; align-items: center; gap: 10px;
+  border-bottom: 1px solid var(--border-sidebar);
+}
+.brand-mark {
+  width: 30px; height: 30px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #c2410c 0%, #9a3412 100%);
+  display: grid; place-items: center; color: white;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1);
+}
+.brand-mark svg { width: 16px; height: 16px; }
+.brand-text { line-height: 1.15; }
+.brand-name { font-weight: 600; font-size: 15px; letter-spacing: -0.015em; color: #fafaf9; }
+.brand-tag { font-size: 11px; color: #8a8680; font-weight: 500; letter-spacing: 0.03em; }
+
+.sidebar-section {
+  padding: 16px 16px 6px;
+  font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: #6e6a64;
+}
+
+.nav { display: flex; flex-direction: column; gap: 1px; padding: 0 10px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  color: #bab3a4;
+  cursor: pointer;
+  font-size: 13.5px; font-weight: 500;
+  transition: all var(--t-fast) ease;
+  position: relative;
+  user-select: none;
+}
+.nav-item:hover { background: var(--bg-sidebar-hover); color: #f5f2ea; }
+.nav-item.active { background: var(--bg-sidebar-hover); color: #f5f2ea; }
+.nav-item.active::before {
+  content: ''; position: absolute; left: -10px; top: 7px; bottom: 7px;
+  width: 2px; background: var(--accent); border-radius: 0 2px 2px 0;
+}
+.nav-item svg { width: 15px; height: 15px; stroke-width: 1.75; flex-shrink: 0; opacity: 0.85; }
+.nav-item .badge {
+  margin-left: auto; font-size: 10.5px; font-weight: 500;
+  padding: 1px 6px; border-radius: 10px;
+  background: #2a272d; color: #8a8680;
+  font-variant-numeric: tabular-nums;
+}
+.nav-item.active .badge { background: var(--accent); color: white; }
+
+.sidebar-tenant { margin-top: auto; padding: 12px; border-top: 1px solid var(--border-sidebar); }
+.tenant-card {
+  background: var(--bg-sidebar-hover);
+  padding: 9px 11px;
+  border-radius: 7px;
+  display: flex; align-items: center; gap: 9px;
+  cursor: pointer;
+  transition: background var(--t-fast);
+}
+.tenant-card:hover { background: #2e2b31; }
+.tenant-avatar {
+  width: 28px; height: 28px; border-radius: 6px;
+  background: linear-gradient(135deg, #dc2626, #c2410c);
+  color: white; display: grid; place-items: center;
+  font-weight: 600; font-size: 11px; flex-shrink: 0;
+}
+.tenant-meta { flex: 1; min-width: 0; }
+.tenant-name { font-size: 13px; font-weight: 500; color: #fafaf9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tenant-env { font-size: 11px; color: #7a756d; display: flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; }
+.tenant-env::before {
+  content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--success-dot);
+  box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.2);
+  animation: pulse 2s infinite;
+}
+.tenant-switch { color: #7a756d; }
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.2); }
+  50% { box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.08); }
+}
+
+/* ==================== MAIN ==================== */
+.main { display: flex; flex-direction: column; overflow: hidden; }
+
+.topbar {
+  height: 52px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center;
+  padding: 0 28px; gap: 14px;
+  flex-shrink: 0;
+}
+.breadcrumb { display: flex; align-items: center; gap: 7px; color: var(--text-muted); font-size: 13px; font-weight: 500; }
+.breadcrumb .current { color: var(--text); }
+.breadcrumb .sep { color: var(--text-subtle); font-weight: 400; }
+
+.cmd-trigger {
+  margin-left: auto;
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 10px 6px 12px;
+  width: 280px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  color: var(--text-subtle);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all var(--t-fast);
+}
+.cmd-trigger:hover { border-color: var(--border-strong); color: var(--text-muted); }
+.cmd-trigger svg { width: 14px; height: 14px; flex-shrink: 0; }
+.cmd-trigger span { flex: 1; text-align: left; }
+.cmd-trigger kbd {
+  font-family: var(--font-mono); font-size: 10.5px;
+  padding: 1px 5px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-muted);
+}
+
+.icon-btn {
+  width: 32px; height: 32px; border-radius: var(--r);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  display: grid; place-items: center;
+  cursor: pointer; color: var(--text-muted);
+  transition: all var(--t-fast);
+  position: relative;
+}
+.icon-btn:hover { background: var(--bg-hover); color: var(--text); border-color: var(--border-strong); }
+.icon-btn .dot {
+  position: absolute; top: 6px; right: 6px;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--accent); border: 2px solid var(--bg);
+}
+
+.profile-btn {
+  display: flex; align-items: center; gap: 8px;
+  padding: 3px 11px 3px 3px; border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  cursor: pointer; transition: all var(--t-fast);
+  font-weight: 500;
+}
+.profile-btn:hover { border-color: var(--border-strong); }
+.profile-avatar {
+  width: 24px; height: 24px; border-radius: 50%;
+  background: linear-gradient(135deg, #475569, #1e293b);
+  color: white; display: grid; place-items: center;
+  font-size: 11px; font-weight: 600;
+}
+
+/* ==================== CONTENT ==================== */
+.content {
+  flex: 1; overflow-y: auto;
+  padding: 28px 36px 60px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+.content::-webkit-scrollbar { width: 8px; }
+.content::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+
+.view { display: none; }
+.view.active { display: block; animation: fadeUp var(--t-slow) var(--ease); }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ==================== PAGE HEADER ==================== */
+.page-header {
+  margin-bottom: 28px;
+  display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 24px; padding-bottom: 0;
+}
+.page-header-text { flex: 1; max-width: 720px; }
+.page-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px; letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  display: flex; align-items: center; gap: 7px;
+}
+.page-eyebrow::before {
+  content: ''; width: 14px; height: 1px; background: var(--accent);
+}
+.page-title {
+  font-size: 28px; font-weight: 600;
+  letter-spacing: -0.025em; line-height: 1.15;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+.page-subtitle {
+  font-size: 14px; color: var(--text-muted);
+  max-width: 640px; line-height: 1.55;
+}
+
+/* ==================== BUTTONS ==================== */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 13px;
+  border-radius: var(--r); border: 1px solid transparent;
+  font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: all var(--t-fast);
+  white-space: nowrap;
+}
+.btn svg { width: 14px; height: 14px; }
+.btn-primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+.btn-primary:hover { background: #2a2722; border-color: #2a2722; }
+.btn-primary:active { transform: translateY(1px); }
+.btn-accent { background: var(--accent); color: white; border-color: var(--accent); }
+.btn-accent:hover { background: var(--accent-hover); box-shadow: var(--shadow-accent); }
+.btn-secondary { background: var(--bg-surface); color: var(--text); border-color: var(--border); }
+.btn-secondary:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+.btn-ghost { background: transparent; color: var(--text-muted); }
+.btn-ghost:hover { background: var(--bg-hover); color: var(--text); }
+
+/* ==================== METRICS ==================== */
+.metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+.metric-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 16px 18px;
+  position: relative; overflow: hidden;
+  transition: border-color var(--t-fast);
+}
+.metric-card:hover { border-color: var(--border-strong); }
+.metric-label {
+  font-size: 12px; font-weight: 500;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+.metric-value {
+  font-size: 26px; font-weight: 600;
+  letter-spacing: -0.025em; line-height: 1;
+  color: var(--text); margin-bottom: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.metric-value .unit { font-size: 14px; color: var(--text-muted); margin-left: 2px; font-weight: 500; }
+.metric-delta {
+  font-size: 11.5px; font-weight: 500;
+  display: flex; align-items: center; gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.metric-delta.up { color: var(--success); }
+.metric-delta.down { color: var(--error); }
+.metric-delta.neutral { color: var(--text-muted); }
+.metric-sparkline {
+  position: absolute; right: 16px; top: 14px;
+  width: 56px; height: 24px;
+}
+
+/* ==================== SECTION ==================== */
+.section { margin-bottom: 28px; }
+.section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+}
+.section-title { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+.section-action {
+  color: var(--accent); font-size: 13px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 3px;
+  cursor: pointer; transition: color var(--t-fast);
+}
+.section-action:hover { color: var(--accent-hover); }
+
+/* ==================== CARDS LIST ==================== */
+.card-list {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.list-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  gap: 14px; align-items: center;
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background var(--t-fast);
+}
+.list-item:last-child { border-bottom: none; }
+.list-item:hover { background: var(--bg-hover); }
+.list-icon {
+  width: 30px; height: 30px; border-radius: 7px;
+  background: var(--bg-subtle); color: var(--text-muted);
+  display: grid; place-items: center;
+}
+.list-icon.success { background: var(--success-soft); color: var(--success); }
+.list-icon.accent { background: var(--accent-soft); color: var(--accent); }
+.list-icon.info { background: var(--info-soft); color: var(--info); }
+.list-icon.warn { background: var(--warning-soft); color: var(--warning); }
+.list-text { font-size: 13.5px; }
+.list-text strong { font-weight: 600; }
+.list-meta { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.badge-sm {
+  font-size: 11px; font-weight: 500;
+  padding: 2px 7px; border-radius: 10px;
+  letter-spacing: 0.01em;
+}
+.badge-sm.success { background: var(--success-soft); color: var(--success); }
+.badge-sm.warn { background: var(--warning-soft); color: var(--warning); }
+.badge-sm.error { background: var(--error-soft); color: var(--error); }
+.badge-sm.info { background: var(--info-soft); color: var(--info); }
+.badge-sm.neutral { background: var(--bg-subtle); color: var(--text-muted); }
+
+/* ==================== FILTER BAR ==================== */
+.filter-bar {
+  display: flex; align-items: center; gap: 6px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+.filter-chip {
+  padding: 5px 12px;
+  border-radius: 100px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  font-size: 12.5px; font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all var(--t-fast);
+}
+.filter-chip:hover { border-color: var(--border-strong); color: var(--text); }
+.filter-chip.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+.filter-chip .count {
+  margin-left: 5px; opacity: 0.7; font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.filter-spacer { flex: 1; }
+
+.select-sm {
+  padding: 5px 10px; padding-right: 26px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface) url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23686560' stroke-width='2'%3e%3cpolyline points='6 9 12 15 18 9'/%3e%3c/svg%3e") no-repeat right 9px center;
+  border-radius: var(--r);
+  font-size: 12.5px; color: var(--text);
+  cursor: pointer;
+  appearance: none;
+}
+.select-sm:focus { outline: none; border-color: var(--accent); box-shadow: var(--shadow-focus); }
+
+/* ==================== PACKAGES ==================== */
+.packages-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.package-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 20px 22px;
+  cursor: pointer;
+  transition: all var(--t-base);
+  position: relative;
+}
+.package-card:hover {
+  border-color: var(--pkg-color, var(--accent));
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+.pkg-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+.pkg-icon {
+  width: 38px; height: 38px; border-radius: 9px;
+  background: var(--pkg-bg, var(--accent-soft));
+  color: var(--pkg-color, var(--accent));
+  display: grid; place-items: center;
+  font-weight: 700; font-size: 16px;
+}
+.pkg-name { font-size: 17px; font-weight: 600; letter-spacing: -0.015em; margin-bottom: 2px; }
+.pkg-name-en { font-family: var(--font-mono); font-size: 11px; color: var(--text-subtle); margin-bottom: 10px; letter-spacing: 0.01em; }
+.pkg-desc { color: var(--text-muted); font-size: 13px; line-height: 1.55; margin-bottom: 16px; }
+.pkg-providers { margin-bottom: 16px; }
+.pkg-providers-label { font-size: 11px; font-weight: 500; color: var(--text-subtle); margin-bottom: 7px; }
+.provider-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.provider-chip {
+  font-size: 11.5px; font-weight: 500;
+  padding: 2px 8px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.provider-chip.more { background: transparent; color: var(--text-muted); border-style: dashed; }
+.pkg-foot {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+.pkg-price { font-size: 13px; color: var(--text-muted); }
+.pkg-price strong { color: var(--text); font-weight: 600; margin-right: 3px; font-variant-numeric: tabular-nums; }
+
+/* ==================== SUBS ==================== */
+.subs-list { display: flex; flex-direction: column; gap: 10px; }
+.sub-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 16px 20px;
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  gap: 18px; align-items: center;
+  transition: border-color var(--t-fast);
+}
+.sub-card:hover { border-color: var(--border-strong); }
+.sub-icon {
+  width: 38px; height: 38px; border-radius: 9px;
+  background: var(--pkg-bg, var(--accent-soft));
+  color: var(--pkg-color, var(--accent));
+  display: grid; place-items: center;
+  font-weight: 700; font-size: 15px;
+}
+.sub-info h3 { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 2px; }
+.sub-info .sub-meta { font-size: 12px; color: var(--text-muted); display: flex; gap: 8px; font-variant-numeric: tabular-nums; }
+.sub-info .sub-meta .dot { color: var(--text-subtle); }
+.sub-usage { min-width: 260px; }
+.sub-usage-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-bottom: 5px; }
+.sub-usage-row strong { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.sub-usage-bar { height: 4px; background: var(--bg-subtle); border-radius: 2px; overflow: hidden; }
+.sub-usage-fill { height: 100%; background: var(--pkg-color, var(--accent)); border-radius: 2px; transition: width 500ms var(--ease); }
+.sub-usage-fill.warning { background: linear-gradient(90deg, var(--pkg-color, var(--accent)) 0%, var(--pkg-color, var(--accent)) 75%, var(--warning) 100%); }
+.sub-actions { display: flex; gap: 6px; }
+
+/* ==================== TABLES ==================== */
+.table-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table thead { background: var(--bg-hover); position: sticky; top: 0; z-index: 1; }
+.data-table th {
+  text-align: left; padding: 9px 18px;
+  font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+}
+.data-table td {
+  padding: 11px 18px;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: middle;
+  font-size: 13px;
+}
+.data-table tbody tr:last-child td { border-bottom: none; }
+.data-table tbody tr { transition: background var(--t-fast); }
+.data-table tbody tr:hover { background: var(--bg-hover); }
+.data-table .mono { font-family: var(--font-mono); font-size: 12px; }
+.data-table .muted { color: var(--text-muted); }
+.data-table .num { font-variant-numeric: tabular-nums; }
+
+.masked-key {
+  font-family: var(--font-mono); font-size: 12px;
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.masked-key .dots { letter-spacing: 1px; color: var(--text-muted); }
+.masked-key button {
+  background: none; border: none; cursor: pointer;
+  color: var(--text-subtle); padding: 2px;
+  display: grid; place-items: center;
+  border-radius: 3px;
+  transition: all var(--t-fast);
+}
+.masked-key button:hover { color: var(--text); background: var(--bg-subtle); }
+
+.scope-tag {
+  display: inline-block; padding: 1px 6px;
+  font-size: 11px; font-family: var(--font-mono);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  margin-right: 3px;
+  color: var(--text);
+}
+
+.action-icons { display: flex; gap: 2px; justify-content: flex-end; }
+.icon-sm {
+  width: 26px; height: 26px; border-radius: 5px;
+  border: 1px solid transparent; background: transparent;
+  display: grid; place-items: center;
+  cursor: pointer; color: var(--text-muted);
+  transition: all var(--t-fast);
+}
+.icon-sm:hover { background: var(--bg-hover); color: var(--text); }
+.icon-sm svg { width: 13px; height: 13px; }
+.icon-sm.danger:hover { color: var(--error); background: var(--error-soft); }
+
+/* ==================== DOCS ==================== */
+.docs-hero {
+  background: linear-gradient(145deg, var(--bg-surface) 0%, var(--bg) 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 36px 32px;
+  margin-bottom: 24px;
+  position: relative; overflow: hidden;
+}
+.docs-hero::before {
+  content: ''; position: absolute; top: -80px; right: -80px;
+  width: 240px; height: 240px;
+  background: radial-gradient(circle, var(--accent-soft) 0%, transparent 65%);
+  opacity: 0.6;
+}
+.docs-hero-inner { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; text-align: center; }
+.docs-hero h2 { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 6px; }
+.docs-hero p { color: var(--text-muted); font-size: 13.5px; margin-bottom: 20px; }
+.docs-search-wrap { position: relative; }
+.docs-search-wrap svg { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--text-muted); width: 16px; height: 16px; }
+.docs-search-input {
+  width: 100%; padding: 11px 14px 11px 42px;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r);
+  font-size: 14px; color: var(--text);
+  transition: all var(--t-fast);
+}
+.docs-search-input:focus { outline: none; border-color: var(--accent); box-shadow: var(--shadow-focus); }
+
+.docs-categories { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 28px; }
+.doc-category {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 18px;
+  cursor: pointer;
+  transition: all var(--t-base);
+}
+.doc-category:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+.doc-category-icon {
+  width: 32px; height: 32px; border-radius: 7px;
+  background: var(--accent-soft); color: var(--accent);
+  display: grid; place-items: center; margin-bottom: 12px;
+}
+.doc-category-icon svg { width: 16px; height: 16px; }
+.doc-category h3 { font-size: 14.5px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 3px; }
+.doc-category p { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; margin-bottom: 10px; min-height: 38px; }
+.doc-category-meta { font-size: 11px; color: var(--text-subtle); font-family: var(--font-mono); }
+
+.docs-lists { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.doc-list { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; }
+.doc-list-header { padding: 13px 18px; border-bottom: 1px solid var(--border-subtle); font-size: 13px; font-weight: 600; letter-spacing: -0.01em; }
+.doc-list-item {
+  padding: 10px 18px;
+  display: flex; justify-content: space-between; align-items: center;
+  border-bottom: 1px solid var(--border-subtle);
+  cursor: pointer;
+  transition: background var(--t-fast);
+}
+.doc-list-item:last-child { border-bottom: none; }
+.doc-list-item:hover { background: var(--bg-hover); }
+.doc-list-item-title { font-size: 13px; font-weight: 500; }
+.doc-list-item-meta { font-size: 11px; font-family: var(--font-mono); color: var(--text-muted); }
+
+/* ==================== USAGE CHART ==================== */
+.chart-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 20px;
+  margin-bottom: 14px;
+}
+.chart-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; gap: 16px; }
+.chart-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; letter-spacing: -0.01em; }
+.chart-meta { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.chart-big-num {
+  font-size: 28px; font-weight: 600;
+  letter-spacing: -0.02em; line-height: 1;
+  margin-top: 12px; margin-bottom: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.chart-big-num .suffix { font-size: 14px; color: var(--text-muted); font-weight: 500; margin-left: 2px; }
+.chart-legend { display: flex; gap: 14px; font-size: 12px; color: var(--text-muted); }
+.chart-legend-item { display: flex; align-items: center; gap: 5px; }
+.chart-legend-dot { width: 8px; height: 8px; border-radius: 2px; }
+.chart-svg { width: 100%; height: 200px; }
+
+.chart-tabs {
+  display: flex; gap: 2px;
+  background: var(--bg-hover); padding: 3px;
+  border-radius: var(--r);
+  border: 1px solid var(--border);
+}
+.chart-tab {
+  padding: 4px 11px; font-size: 12px;
+  color: var(--text-muted);
+  background: transparent; border: none;
+  border-radius: 5px; cursor: pointer;
+  font-weight: 500; transition: all var(--t-fast);
+}
+.chart-tab.active { background: var(--bg-surface); color: var(--text); box-shadow: var(--shadow-xs); }
+
+.cost-breakdown { display: grid; grid-template-columns: 1.7fr 1fr; gap: 14px; }
+.cost-list { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; }
+.cost-list-head { padding: 13px 18px; border-bottom: 1px solid var(--border-subtle); font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; }
+.cost-row {
+  display: grid; grid-template-columns: auto 1fr auto;
+  gap: 12px; align-items: center;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.cost-row:last-child { border-bottom: none; background: var(--bg-hover); }
+.cost-swatch { width: 10px; height: 10px; border-radius: 2px; }
+.cost-name { font-size: 13px; }
+.cost-usage { font-size: 11.5px; color: var(--text-muted); font-family: var(--font-mono); margin-top: 1px; }
+.cost-amount { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.sidebar-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 16px 18px; }
+.sidebar-card + .sidebar-card { margin-top: 10px; }
+.sidebar-card-label { font-size: 11.5px; font-weight: 500; color: var(--text-muted); margin-bottom: 6px; }
+.sidebar-card-value { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.sidebar-card-meta { font-size: 12px; color: var(--text-muted); margin-bottom: 12px; font-variant-numeric: tabular-nums; }
+
+/* ==================== SETTINGS ==================== */
+.settings-layout { display: grid; grid-template-columns: 180px 1fr; gap: 28px; }
+.settings-nav { display: flex; flex-direction: column; gap: 1px; position: sticky; top: 0; align-self: start; }
+.settings-nav-item {
+  padding: 7px 12px; border-radius: var(--r-sm);
+  font-size: 13px; color: var(--text-muted);
+  cursor: pointer; transition: all var(--t-fast);
+  font-weight: 500; border: 1px solid transparent;
+}
+.settings-nav-item:hover { background: var(--bg-hover); color: var(--text); }
+.settings-nav-item.active {
+  background: var(--bg-surface); color: var(--text);
+  border-color: var(--border);
+}
+.settings-panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 24px 26px;
+}
+.settings-panel h2 { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 4px; }
+.settings-panel .panel-desc { color: var(--text-muted); font-size: 13px; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--border-subtle); }
+.settings-group { margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--border-subtle); }
+.settings-group:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+.settings-group h3 { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+.settings-group p.hint { font-size: 12px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.5; }
+
+.form-row { display: grid; grid-template-columns: 160px 1fr; gap: 18px; align-items: center; padding: 7px 0; }
+.form-row label { font-size: 13px; color: var(--text); font-weight: 500; }
+.form-row label .opt { color: var(--text-subtle); font-weight: 400; font-size: 11px; margin-left: 4px; }
+.form-row input[type="text"], .form-row input[type="email"], .form-row select, .form-row textarea {
+  width: 100%; max-width: 340px;
+  padding: 6px 11px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  font-size: 13px; color: var(--text);
+  transition: all var(--t-fast);
+}
+.form-row input:focus, .form-row select:focus {
+  outline: none; border-color: var(--accent);
+  box-shadow: var(--shadow-focus);
+}
+
+.toggle { position: relative; display: inline-block; width: 32px; height: 18px; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute; cursor: pointer; inset: 0;
+  background: var(--border-strong); border-radius: 18px;
+  transition: var(--t-fast);
+}
+.toggle-slider::before {
+  content: ''; position: absolute;
+  height: 12px; width: 12px; left: 3px; bottom: 3px;
+  background: white; border-radius: 50%;
+  transition: var(--t-fast);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+}
+.toggle input:checked + .toggle-slider { background: var(--accent); }
+.toggle input:checked + .toggle-slider::before { transform: translateX(14px); }
+
+.team-member { display: grid; grid-template-columns: auto 1fr auto auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border-subtle); }
+.team-member:last-child { border-bottom: none; }
+.team-avatar { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: white; font-weight: 600; font-size: 12px; }
+.team-info .team-name { font-size: 13px; font-weight: 500; }
+.team-info .team-email { font-size: 11.5px; color: var(--text-muted); font-family: var(--font-mono); margin-top: 1px; }
+
+/* ==================== PANEL ==================== */
+.panel-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(19, 19, 18, 0.4);
+  opacity: 0; pointer-events: none;
+  transition: opacity var(--t-base);
+  z-index: 90;
+  backdrop-filter: blur(2px);
+}
+.panel-backdrop.open { opacity: 1; pointer-events: auto; }
+.detail-panel {
+  position: fixed; top: 0; right: 0; bottom: 0;
+  width: 520px;
+  background: var(--bg);
+  transform: translateX(100%);
+  transition: transform var(--t-slow) var(--ease);
+  z-index: 100;
+  box-shadow: var(--shadow-lg);
+  overflow-y: auto;
+  display: flex; flex-direction: column;
+}
+.detail-panel.open { transform: translateX(0); }
+.panel-close {
+  position: absolute; top: 14px; right: 14px;
+  width: 28px; height: 28px; border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  cursor: pointer;
+  display: grid; place-items: center;
+  color: var(--text-muted); z-index: 2;
+  transition: all var(--t-fast);
+}
+.panel-close:hover { background: var(--bg-hover); color: var(--text); }
+.panel-hero {
+  padding: 24px 28px 20px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+.panel-hero-icon {
+  width: 42px; height: 42px; border-radius: 10px;
+  background: var(--pkg-bg, var(--accent-soft));
+  color: var(--pkg-color, var(--accent));
+  display: grid; place-items: center;
+  font-weight: 700; font-size: 17px;
+  margin-bottom: 14px;
+}
+.panel-hero h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; margin-bottom: 3px; }
+.panel-hero .hero-en { font-family: var(--font-mono); font-size: 11px; color: var(--text-subtle); margin-bottom: 12px; }
+.panel-hero p { color: var(--text-muted); font-size: 13.5px; line-height: 1.55; }
+
+.panel-body { padding: 20px 28px 32px; flex: 1; }
+.panel-section { margin-bottom: 24px; }
+.panel-section h3 { font-size: 11.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; }
+.providers-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.provider-item { border: 1px solid var(--border); border-radius: var(--r); padding: 10px 12px; background: var(--bg-surface); display: flex; align-items: center; gap: 10px; }
+.provider-avatar { width: 28px; height: 28px; border-radius: 6px; background: var(--bg-subtle); display: grid; place-items: center; font-weight: 600; font-size: 11px; color: var(--text); flex-shrink: 0; }
+.provider-details { flex: 1; min-width: 0; }
+.provider-title { font-size: 12.5px; font-weight: 500; }
+.provider-sub { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); margin-top: 1px; }
+.plans-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.plan {
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 14px;
+  background: var(--bg-surface);
+  cursor: pointer;
+  transition: all var(--t-fast);
+  position: relative;
+}
+.plan:hover { border-color: var(--border-strong); }
+.plan.selected { border-color: var(--accent); box-shadow: var(--shadow-focus); }
+.plan-name { font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; color: var(--text-muted); }
+.plan-price { font-size: 18px; font-weight: 600; line-height: 1; margin-bottom: 3px; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.plan-price .period { font-size: 11px; color: var(--text-muted); font-weight: 400; }
+.plan-limit { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); }
+.plan.featured::before {
+  content: 'ЗӨВЛӨМЖ'; position: absolute; top: -8px; left: 12px;
+  font-family: var(--font-mono); font-size: 9.5px;
+  background: var(--text); color: var(--bg);
+  padding: 2px 7px; border-radius: 9px;
+  letter-spacing: 0.05em; font-weight: 500;
+}
+
+.code-preview-wrap { border-radius: var(--r); overflow: hidden; border: 1px solid var(--border-sidebar); }
+.code-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 6px 14px;
+  background: #232126;
+  color: #a39c91;
+  font-family: var(--font-mono); font-size: 11px;
+  letter-spacing: 0.03em;
+}
+.code-preview {
+  background: #18171a;
+  color: #e3ddd0;
+  padding: 14px 16px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.7;
+  overflow-x: auto;
+}
+.code-preview .c-kw { color: #f59e0b; }
+.code-preview .c-str { color: #84cc16; }
+.code-preview .c-fn { color: #f472b6; }
+.code-preview .c-cm { color: #78716c; font-style: italic; }
+.code-copy { color: #a39c91; cursor: pointer; background: none; border: none; font-family: var(--font-mono); font-size: 11px; transition: color var(--t-fast); }
+.code-copy:hover { color: white; }
+
+.legal-note {
+  background: var(--warning-soft);
+  border: 1px solid #f0d48b;
+  border-radius: var(--r);
+  padding: 12px 14px;
+  display: flex; gap: 10px; align-items: flex-start;
+  margin-bottom: 20px;
+}
+.legal-note svg { color: var(--warning); flex-shrink: 0; margin-top: 1px; width: 16px; height: 16px; }
+.legal-note-text { font-size: 12.5px; color: #633a0b; line-height: 1.5; }
+.legal-note-text strong { display: block; margin-bottom: 2px; color: var(--warning); font-weight: 600; }
+
+.panel-actions {
+  padding: 14px 28px;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border);
+  display: flex; gap: 8px;
+  position: sticky; bottom: 0;
+}
+.panel-actions .btn { flex: 1; justify-content: center; padding: 9px 14px; font-size: 13px; }
+
+/* ==================== MODAL ==================== */
+.modal-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(19, 19, 18, 0.5);
+  opacity: 0; pointer-events: none;
+  transition: opacity var(--t-base);
+  z-index: 150;
+  display: grid; place-items: center;
+  backdrop-filter: blur(3px);
+}
+.modal-backdrop.open { opacity: 1; pointer-events: auto; }
+.modal {
+  background: var(--bg);
+  border-radius: var(--r-lg);
+  width: 440px; max-width: 90vw;
+  box-shadow: var(--shadow-lg);
+  transform: scale(0.96) translateY(6px);
+  transition: transform var(--t-base) var(--ease);
+  overflow: hidden;
+}
+.modal-backdrop.open .modal { transform: scale(1) translateY(0); }
+.modal-head { padding: 20px 24px 12px; }
+.modal-head h3 { font-size: 18px; font-weight: 600; letter-spacing: -0.015em; margin-bottom: 3px; }
+.modal-head p { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+.modal-body { padding: 0 24px 16px; }
+.modal-foot {
+  padding: 14px 24px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex; justify-content: flex-end; gap: 8px;
+  background: var(--bg-surface);
+}
+
+/* ==================== COMMAND PALETTE ==================== */
+.cmd-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(19, 19, 18, 0.45);
+  opacity: 0; pointer-events: none;
+  transition: opacity var(--t-base);
+  z-index: 200;
+  backdrop-filter: blur(4px);
+  padding-top: 12vh;
+}
+.cmd-backdrop.open { opacity: 1; pointer-events: auto; }
+.cmd-palette {
+  max-width: 560px;
+  margin: 0 auto;
+  background: var(--bg-surface);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  transform: translateY(-8px) scale(0.98);
+  transition: transform var(--t-base) var(--ease);
+  border: 1px solid var(--border);
+}
+.cmd-backdrop.open .cmd-palette { transform: translateY(0) scale(1); }
+.cmd-input-wrap { position: relative; border-bottom: 1px solid var(--border-subtle); }
+.cmd-input-wrap svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--text-muted); width: 16px; height: 16px; }
+.cmd-input {
+  width: 100%;
+  padding: 15px 16px 15px 44px;
+  background: transparent;
+  border: none;
+  font-size: 15px;
+  color: var(--text);
+  font-family: inherit;
+}
+.cmd-input:focus { outline: none; }
+.cmd-results { max-height: 380px; overflow-y: auto; padding: 6px; }
+.cmd-group-label {
+  font-size: 10.5px; font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  padding: 10px 10px 5px;
+}
+.cmd-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 8px 10px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  transition: background var(--t-fast);
+}
+.cmd-item.active { background: var(--bg-hover); }
+.cmd-item-icon {
+  width: 28px; height: 28px; border-radius: 6px;
+  background: var(--bg-subtle); color: var(--text-muted);
+  display: grid; place-items: center; flex-shrink: 0;
+}
+.cmd-item.active .cmd-item-icon { background: var(--accent-soft); color: var(--accent); }
+.cmd-item-label { flex: 1; font-size: 13.5px; font-weight: 500; }
+.cmd-item-hint { font-size: 11.5px; color: var(--text-subtle); font-family: var(--font-mono); }
+.cmd-footer {
+  padding: 8px 14px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 11.5px; color: var(--text-muted);
+  display: flex; justify-content: space-between;
+  font-family: var(--font-mono);
+}
+.cmd-footer kbd {
+  background: var(--bg-subtle); border: 1px solid var(--border);
+  border-radius: 3px; padding: 0 5px;
+  font-family: inherit; font-size: 10.5px;
+}
+
+/* ==================== TOAST ==================== */
+.toast-stack { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 300; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.toast {
+  background: var(--text); color: var(--bg);
+  padding: 10px 16px; border-radius: var(--r);
+  font-size: 13px; font-weight: 500;
+  box-shadow: var(--shadow-lg);
+  display: flex; align-items: center; gap: 9px;
+  min-width: 240px;
+  animation: toastIn var(--t-base) var(--ease);
+}
+.toast.removing { animation: toastOut var(--t-base) var(--ease) forwards; }
+.toast svg { width: 15px; height: 15px; flex-shrink: 0; }
+.toast.success svg { color: var(--success-dot); }
+.toast.warning svg { color: #fbbf24; }
+.toast.error svg { color: #f87171; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes toastOut { to { opacity: 0; transform: translateY(-6px); } }
+
+/* ==================== ALERT BOX ==================== */
+.alert {
+  padding: 14px 16px;
+  border-radius: var(--r-lg);
+  display: flex; gap: 12px; align-items: flex-start;
+  font-size: 13px; line-height: 1.55;
+}
+.alert-icon { flex-shrink: 0; width: 18px; height: 18px; margin-top: 1px; }
+.alert-body strong { display: block; margin-bottom: 2px; font-weight: 600; }
+.alert.info { background: var(--info-soft); border: 1px solid #b6c7f5; color: #1e3a8a; }
+.alert.info .alert-icon { color: var(--info); }
+.alert.warn { background: var(--warning-soft); border: 1px solid #f0d48b; color: #633a0b; }
+.alert.warn .alert-icon { color: var(--warning); }
+.alert.accent { background: var(--accent-soft); border: 1px solid var(--accent-border); color: #7c2d12; }
+.alert.accent .alert-icon { color: var(--accent); }
+
+.env-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 1px 7px; border-radius: 10px;
+  font-size: 11px; font-family: var(--font-mono);
+  font-weight: 500;
+}
+.env-pill.prod { background: var(--error-soft); color: var(--error); }
+.env-pill.sandbox { background: var(--info-soft); color: var(--info); }
+.env-pill.success { background: var(--success-soft); color: var(--success); }
+.env-pill.warn { background: var(--warning-soft); color: var(--warning); }
+.env-pill::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ==================== SIDEBAR ==================== -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-name">LinkOn</div>
+        <div class="brand-tag">iPaaS</div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">Ажлын талбар</div>
+    <nav class="nav">
+      <div class="nav-item active" data-view="overview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        Тойм
+      </div>
+      <div class="nav-item" data-view="marketplace">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7h16l-1 10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 7z"/><path d="M8 7V5a4 4 0 0 1 8 0v2"/></svg>
+        Marketplace
+        <span class="badge">12</span>
+      </div>
+      <div class="nav-item" data-view="packages">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-6 9 6v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9z"/><path d="M9 22V12h6v10"/></svg>
+        Миний багцууд
+        <span class="badge">3</span>
+      </div>
+    </nav>
+
+    <div class="sidebar-section">Developer</div>
+    <nav class="nav">
+      <div class="nav-item" data-view="apikeys">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+        API түлхүүр
+      </div>
+      <div class="nav-item" data-view="webhooks">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>
+        Webhook
+        <span class="badge">4</span>
+      </div>
+      <div class="nav-item" data-view="docs">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Документ
+      </div>
+    </nav>
+
+    <div class="sidebar-section">Захиргаа</div>
+    <nav class="nav">
+      <div class="nav-item" data-view="usage">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 3v18h18"/><path d="M7 15l4-4 4 4 6-6"/></svg>
+        Хэрэглээ ба төлбөр
+      </div>
+      <div class="nav-item" data-view="audit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2l9 4v6c0 5-4 9-9 10-5-1-9-5-9-10V6l9-4z"/><path d="M9 12l2 2 4-4"/></svg>
+        Аудит лог
+      </div>
+      <div class="nav-item" data-view="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Тохиргоо
+      </div>
+    </nav>
+
+    <div class="sidebar-tenant">
+      <div class="tenant-card">
+        <div class="tenant-avatar">KF</div>
+        <div class="tenant-meta">
+          <div class="tenant-name">KFC Mongolia</div>
+          <div class="tenant-env">Production</div>
+        </div>
+        <div class="tenant-switch">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="8 9 12 5 16 9"/><polyline points="16 15 12 19 8 15"/></svg>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== MAIN ==================== -->
+  <main class="main">
+    <div class="topbar">
+      <div class="breadcrumb">
+        <span>LinkOn</span><span class="sep">/</span>
+        <span>KFC Mongolia</span><span class="sep">/</span>
+        <span class="current" id="breadcrumb-view">Тойм</span>
+      </div>
+
+      <button class="cmd-trigger" onclick="openCmdPalette()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span>Юу ч хайх эсвэл хийх…</span>
+        <kbd>⌘K</kbd>
+      </button>
+
+      <button class="icon-btn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <span class="dot"></span>
+      </button>
+
+      <button class="profile-btn">
+        <div class="profile-avatar">A</div>
+        <span>Amaraa</span>
+      </button>
+    </div>
+
+    <div class="content">
+      <div class="view view-overview active" id="view-overview"></div>
+      <div class="view view-marketplace" id="view-marketplace"></div>
+      <div class="view view-packages" id="view-packages"></div>
+      <div class="view view-apikeys" id="view-apikeys"></div>
+      <div class="view view-webhooks" id="view-webhooks"></div>
+      <div class="view view-docs" id="view-docs"></div>
+      <div class="view view-usage" id="view-usage"></div>
+      <div class="view view-audit" id="view-audit"></div>
+      <div class="view view-settings" id="view-settings"></div>
+    </div>
+  </main>
+</div>
+
+<!-- Detail Panel -->
+<div class="panel-backdrop" id="panel-backdrop"></div>
+<aside class="detail-panel" id="detail-panel">
+  <button class="panel-close" onclick="closePanel()">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+  </button>
+  <div class="panel-hero" id="panel-hero"></div>
+  <div class="panel-body" id="panel-body"></div>
+  <div class="panel-actions" id="panel-actions"></div>
+</aside>
+
+<!-- Modal -->
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal" id="modal"></div>
+</div>
+
+<!-- Command Palette -->
+<div class="cmd-backdrop" id="cmd-backdrop">
+  <div class="cmd-palette">
+    <div class="cmd-input-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input class="cmd-input" id="cmd-input" placeholder="Командын нэр эсвэл хуудас бичнэ үү…" autocomplete="off">
+    </div>
+    <div class="cmd-results" id="cmd-results"></div>
+    <div class="cmd-footer">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> сонгох · <kbd>⏎</kbd> нээх · <kbd>Esc</kbd> хаах</span>
+      <span>LinkOn v1.8.0</span>
+    </div>
+  </div>
+</div>
+
+<!-- Toasts -->
+<div class="toast-stack" id="toast-stack"></div>
+
+<script>
+/* ==================== DATA ==================== */
+const packages = [
+  { id: 'payment', mn: 'Төлбөрийн багц', en: 'Payment Package', icon: 'P', color: '#c2410c', bg: '#fdf1e6',
+    desc: 'Төлбөр хүлээн авах, буцаах, тохируулгыг нэгдсэн API-аар удирдана. Провайдер сольсон ч код өөрчлөгдөхгүй.',
+    providers: [{code:'QP',name:'Qpay',sub:'QR · Bank transfer'},{code:'PO',name:'PayOn',sub:'Card processing'},{code:'SP',name:'Storepay',sub:'BNPL'},{code:'SC',name:'SocialPay',sub:'Khan Bank wallet'}],
+    price: '₮350K/сар-аас', status: 'contract', statusLabel: 'Гэрээтэй', requiresContract: true, category: 'payment',
+    plans: [{name:'Sandbox',price:'₮0',period:'/сар',limit:'1,000 req/өдөр'},{name:'Standard',price:'₮350K',period:'/сар',limit:'50,000 req/өдөр',selected:true,featured:true},{name:'Enterprise',price:'Тохиролцоо',period:'',limit:'Хязгааргүй'}],
+    code: `<span class="c-cm">// Ямар провайдер ашиглаж байгаагаас үл хамаарна</span>
+<span class="c-kw">const</span> payment = <span class="c-kw">await</span> linkon.payment.<span class="c-fn">create</span>({
+  amount: <span class="c-str">50000</span>,
+  currency: <span class="c-str">"MNT"</span>,
+  provider: <span class="c-str">"auto"</span>,  <span class="c-cm">// qpay | payon | storepay</span>
+  metadata: { orderId: <span class="c-str">"KFC-2026-7841"</span> }
+});`},
+  { id: 'verification', mn: 'Баталгаажуулалтын багц', en: 'Verification Package', icon: 'V', color: '#1d4ed8', bg: '#dde5fb',
+    desc: 'Хэрэглэгчийн KYC, иргэний баримт, шүүхийн мэдээлэл, зээлийн түүхийг нэг API-аар шалгана.',
+    providers: [{code:'XP',name:'Xyp / E-Mongolia',sub:'ТЦХҮГ · Иргэний баримт'},{code:'DO',name:'DataOne',sub:'Зээлийн мэдээлэл'},{code:'CT',name:'Court Data',sub:'Шүүхийн шийдвэр'},{code:'CB',name:'Credit Bureau',sub:'Зээлийн оноо'}],
+    price: '₮150K/сар-аас', status: 'active', statusLabel: 'Захиалгатай', requiresContract: false, category: 'verification',
+    plans: [{name:'Sandbox',price:'₮0',period:'/сар',limit:'500 шалгалт/өдөр'},{name:'Standard',price:'₮150K',period:'/сар',limit:'10,000 шалгалт/өдөр',selected:true,featured:true},{name:'Enterprise',price:'Тохиролцоо',period:'',limit:'Хязгааргүй'}],
+    code: `<span class="c-kw">const</span> result = <span class="c-kw">await</span> linkon.verify.<span class="c-fn">identity</span>({
+  registerNo: <span class="c-str">"УК88123456"</span>,
+  providers: [<span class="c-str">"xyp"</span>, <span class="c-str">"dataone"</span>],
+  include: [<span class="c-str">"civil"</span>, <span class="c-str">"credit_score"</span>]
+});
+
+<span class="c-cm">// result.verified === true</span>`},
+  { id: 'notification', mn: 'Мэдэгдлийн багц', en: 'Notification Package', icon: 'N', color: '#16653c', bg: '#dbf3e1',
+    desc: 'SMS, push, email, Viber — бүх сувгийг нэг API-аар. Fallback chain автомат тохируулна.',
+    providers: [{code:'MB',name:'Mobicom SMS',sub:'Богино мессеж'},{code:'UN',name:'Unitel SMS',sub:'Богино мессеж'},{code:'PU',name:'Push',sub:'Firebase · APNs'},{code:'VB',name:'Viber · Email',sub:'Олон суваг'}],
+    price: '₮80K/сар-аас', status: 'active', statusLabel: 'Захиалгатай', requiresContract: false, category: 'notification',
+    plans: [{name:'Starter',price:'₮80K',period:'/сар',limit:'20,000 мессеж'},{name:'Growth',price:'₮240K',period:'/сар',limit:'100,000 мессеж',selected:true,featured:true},{name:'Scale',price:'₮600K',period:'/сар',limit:'500,000 мессеж'}],
+    code: `<span class="c-kw">await</span> linkon.notify.<span class="c-fn">send</span>({
+  to: <span class="c-str">"+976 8812 3456"</span>,
+  channels: [<span class="c-str">"push"</span>, <span class="c-str">"sms"</span>],  <span class="c-cm">// fallback дараалал</span>
+  template: <span class="c-str">"order_ready"</span>,
+  data: { orderId: <span class="c-str">"7841"</span>, pickup: <span class="c-str">"15 мин"</span> }
+});`},
+  { id: 'banking', mn: 'Банкны багц', en: 'Banking Package', icon: 'B', color: '#7c2d12', bg: '#fdf1c9',
+    desc: 'Олон банкны statement, гүйлгээг нэгдсэн схем дээр нийлүүлнэ. Reconciliation, PFM use case.',
+    providers: [{code:'KH',name:'Хаан Банк',sub:'Statement · Transactions'},{code:'GL',name:'Голомт Банк',sub:'Statement · Transfer'},{code:'TD',name:'ХХБ (TDB)',sub:'Open Banking'},{code:'KP',name:'Капитрон',sub:'Statement'}],
+    price: '₮500K/сар-аас', status: 'contract', statusLabel: 'Гэрээтэй', requiresContract: true, category: 'banking',
+    plans: [{name:'Sandbox',price:'₮0',period:'/сар',limit:'Demo dataset'},{name:'Standard',price:'₮500K',period:'/сар',limit:'4 банк',selected:true,featured:true},{name:'Enterprise',price:'Тохиролцоо',period:'',limit:'Бүх банк'}],
+    code: `<span class="c-kw">const</span> statement = <span class="c-kw">await</span> linkon.banking.<span class="c-fn">getStatement</span>({
+  bank: <span class="c-str">"khan"</span>,
+  account: <span class="c-str">"5001234567"</span>,
+  from: <span class="c-str">"2026-04-01"</span>,
+  to: <span class="c-str">"2026-04-17"</span>
+});`}
+];
+
+const apiKeys = [
+  { name: 'Production Main', prefix: 'lk_live_', suffix: 'Kj8Nq', env: 'prod', scopes: ['payment.*', 'notify.send', 'verify.read'], created: '2026-02-14', lastUsed: '2 мин өмнө' },
+  { name: 'Backend Service', prefix: 'lk_live_', suffix: 'P7mZx', env: 'prod', scopes: ['banking.read', 'audit.write'], created: '2026-01-22', lastUsed: '18 мин өмнө' },
+  { name: 'Mobile App iOS', prefix: 'lk_live_', suffix: 'R3vYt', env: 'prod', scopes: ['notify.send'], created: '2026-03-04', lastUsed: '4 цаг өмнө' },
+  { name: 'Sandbox Dev Key', prefix: 'lk_test_', suffix: 'A1bCd', env: 'sandbox', scopes: ['*'], created: '2026-03-12', lastUsed: '1 өдрийн өмнө' },
+  { name: 'QA Test Runner', prefix: 'lk_test_', suffix: 'T9xWv', env: 'sandbox', scopes: ['*'], created: '2025-12-01', lastUsed: '—' }
+];
+
+const webhooks = [
+  { url: 'https://api.kfc.mn/hooks/linkon/payment', events: ['payment.succeeded','payment.failed','payment.refunded'], success: 99.8, lastDelivery: '3 мин өмнө', status: 'healthy' },
+  { url: 'https://ops.kfc.mn/webhook/sms-status', events: ['notification.delivered','notification.failed'], success: 99.5, lastDelivery: '22 мин өмнө', status: 'healthy' },
+  { url: 'https://analytics.kfc.mn/linkon-events', events: ['verify.completed','banking.statement.ready'], success: 100, lastDelivery: '1 цаг өмнө', status: 'healthy' },
+  { url: 'https://staging.kfc.mn/hooks/test', events: ['payment.*'], success: 62.4, lastDelivery: '34 мин өмнө', status: 'failing' }
+];
+
+const auditLogs = [
+  { ts: '2026-04-17 10:42:18', user: 'Amaraa', action: 'apikey.create', resource: 'lk_live_...Kj8Nq', ip: '103.48.22.14', status: 'success' },
+  { ts: '2026-04-17 10:38:02', user: 'Amaraa', action: 'package.subscribe', resource: 'verification', ip: '103.48.22.14', status: 'success' },
+  { ts: '2026-04-17 10:15:44', user: 'burmaa.l', action: 'webhook.update', resource: 'hooks/linkon/payment', ip: '202.131.224.8', status: 'success' },
+  { ts: '2026-04-17 09:48:11', user: 'system', action: 'package.provision', resource: 'notification→KFC', ip: 'internal', status: 'success' },
+  { ts: '2026-04-17 09:30:25', user: 'Эрдэнэхишиг.Г', action: 'settings.security.update', resource: 'mfa.enforced', ip: '103.48.22.14', status: 'success' },
+  { ts: '2026-04-17 08:22:09', user: 'mobile-app', action: 'apikey.rotate.attempt', resource: 'lk_live_...R3vYt', ip: '110.74.192.44', status: 'failed' },
+  { ts: '2026-04-16 22:14:33', user: 'Amaraa', action: 'member.invite', resource: 'sandagdorj.b@tavanbogd.com', ip: '103.48.22.14', status: 'success' },
+  { ts: '2026-04-16 17:03:50', user: 'system', action: 'billing.invoice.generated', resource: 'INV-2026-04-KFC', ip: 'internal', status: 'success' }
+];
+
+const teamMembers = [
+  { name: 'Амараа', email: 'amaraa@tbsolutions.mn', role: 'Admin', color: '#c2410c' },
+  { name: 'Г.Эрдэнэхишиг', email: 'erdenehishig.g@tbsolutions.mn', role: 'Owner', color: '#1d4ed8' },
+  { name: 'Б.Сандагдорж', email: 'sandagdorj.b@tbsolutions.mn', role: 'Developer', color: '#16653c' },
+  { name: 'Л.Бурмаа', email: 'burmaa.l@tavanbogd.com', role: 'Billing', color: '#7c2d12' },
+  { name: 'Н.Нямбаяр', email: 'nyambayar.n@tbsolutions.mn', role: 'Developer', color: '#6d28d9' }
+];
+
+/* ==================== OVERVIEW ==================== */
+function renderOverview() {
+  document.getElementById('view-overview').innerHTML = `
+    <div class="page-header">
+      <div class="page-header-text">
+        <div class="page-eyebrow">KFC Mongolia · Production</div>
+        <h1 class="page-title">Сайн байна уу, Amaraa</h1>
+        <p class="page-subtitle">Өнөөдөр танай багцууд хэвийн ажиллаж байна. Сүүлийн 24 цагт 3 үйл явдал бүртгэгдсэн бөгөөд шаардлагатай тохиргооны өөрчлөлт алга байна.</p>
+      </div>
+    </div>
+
+    <div class="metrics-grid">
+      ${metricCard('Идэвхтэй багц', '3', '', '+1 энэ сард', 'up', '#16653c', [20,18,16,10,12,8,6])}
+      ${metricCard('API дуудлага (сар)', '152,847', '', '+12.4% өмнөх сараас', 'up', '#c2410c', [22,18,20,14,8,10,4])}
+      ${metricCard('SLA амжилт', '99.94', '%', '30 хоногийн дундаж', 'up', '#16653c', [6,6,7,5,8,6,5])}
+      ${metricCard('Сарын зардал', '₮2.45', 'M', '−₮180K төсвөөс', 'down', '#686560', [8,12,10,14,11,13,10])}
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">Сүүлийн үйл ажиллагаа</div>
+        <span class="section-action" onclick="switchView('audit')">Бүх лог үзэх
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </span>
+      </div>
+      <div class="card-list">
+        ${activityItem('success', 'check', '<strong>Notification Package</strong> амжилттай provisioned болсон · Qpay merchant ID баталгаажсан', '14 мин өмнө', 'success', 'success')}
+        ${activityItem('accent', 'edit', 'Verification Package-ын <strong>rate limit</strong> 1000 → 2500 req/min болгон өөрчиллөө', '1 цаг өмнө', 'config', 'warn')}
+        ${activityItem('info', 'clock', 'Payment Package-т <strong>Storepay</strong> провайдер нэмэгдлээ (v2.3.0)', '3 цаг өмнө', 'update', 'info')}
+        ${activityItem('success', 'chart', 'Сарын SLA тайлан автоматаар үүсгэгдсэн — <strong>99.94% uptime</strong>', 'Өчигдөр · 09:00', 'report', 'neutral')}
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">Санал болгож буй багцууд</div>
+        <span class="section-action" onclick="switchView('marketplace')">Marketplace руу
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </span>
+      </div>
+      <div class="packages-grid">${packages.filter(p => p.status !== 'active').slice(0, 2).map(renderPackageCard).join('')}</div>
+    </div>
+  `;
+}
+
+function metricCard(label, value, unit, delta, deltaType, color, spark) {
+  const points = spark.map((v, i) => `${i * 10},${v}`).join(' ');
+  const arrowUp = '<polyline points="17 6 23 6 23 12"/><path d="M1 18l8-8 4 4 10-10"/>';
+  const arrowDown = '<polyline points="17 18 23 18 23 12"/><path d="M1 6l8 8 4-4 10 10"/>';
+  return `
+    <div class="metric-card">
+      <div class="metric-label">${label}</div>
+      <div class="metric-value">${value}${unit ? `<span class="unit">${unit}</span>` : ''}</div>
+      <div class="metric-delta ${deltaType}">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          ${deltaType === 'up' ? arrowUp : deltaType === 'down' ? arrowDown : '<line x1="5" y1="12" x2="19" y2="12"/>'}
+        </svg>
+        ${delta}
+      </div>
+      <svg class="metric-sparkline" viewBox="0 0 62 28" preserveAspectRatio="none"><polyline points="${points}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.6"/></svg>
+    </div>`;
+}
+
+function activityItem(iconStyle, iconType, text, time, status, statusStyle) {
+  const icons = {
+    check: '<polyline points="20 6 9 17 4 12"/>',
+    edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+    chart: '<path d="M3 3v18h18"/><path d="M7 15l4-4 4 4 6-6"/>'
+  };
+  return `
+    <div class="list-item">
+      <div class="list-icon ${iconStyle}">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${icons[iconType]}</svg>
+      </div>
+      <div class="list-text">${text}</div>
+      <div class="list-meta">${time}</div>
+      <span class="badge-sm ${statusStyle}">${status}</span>
+    </div>`;
+}
+
+/* ==================== MARKETPLACE ==================== */
+function renderPackageCard(pkg) {
+  const providerChips = pkg.providers.slice(0, 3).map(p => `<span class="provider-chip">${p.name}</span>`).join('');
+  const moreChip = pkg.providers.length > 3 ? `<span class="provider-chip more">+${pkg.providers.length - 3}</span>` : '';
+  const ctaText = pkg.status === 'active' ? 'Удирдах' : 'Дэлгэрэнгүй';
+  const statusClass = pkg.status === 'active' ? 'success' : pkg.status === 'contract' ? 'warn' : 'neutral';
+  return `
+    <div class="package-card" data-status="${pkg.status}" data-category="${pkg.category}"
+         style="--pkg-color: ${pkg.color}; --pkg-bg: ${pkg.bg};" onclick="openPackagePanel('${pkg.id}')">
+      <div class="pkg-head">
+        <div class="pkg-icon">${pkg.icon}</div>
+        <span class="badge-sm ${statusClass}">${pkg.statusLabel}</span>
+      </div>
+      <h3 class="pkg-name">${pkg.mn}</h3>
+      <div class="pkg-name-en">${pkg.en}</div>
+      <p class="pkg-desc">${pkg.desc}</p>
+      <div class="pkg-providers">
+        <div class="pkg-providers-label">Провайдер</div>
+        <div class="provider-chips">${providerChips}${moreChip}</div>
+      </div>
+      <div class="pkg-foot">
+        <div class="pkg-price"><strong>${pkg.price.split('/')[0]}</strong>${pkg.price.includes('/') ? '/' + pkg.price.split('/')[1] : ''}</div>
+        <button class="btn ${pkg.status === 'active' ? 'btn-secondary' : 'btn-primary'}">${ctaText}
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>`;
+}
+
+function renderMarketplace(filter = 'all') {
+  const filtered = filter === 'all' ? packages : packages.filter(p => p.category === filter);
+  const filters = { all: ['Бүгд', 12], payment: ['Payment', 4], verification: ['Verification', 3], notification: ['Notification', 2], banking: ['Banking', 3] };
+  document.getElementById('view-marketplace').innerHTML = `
+    <div class="page-header">
+      <div class="page-header-text">
+        <div class="page-eyebrow">LinkOn · Багцын танилцуулга</div>
+        <h1 class="page-title">Marketplace</h1>
+        <p class="page-subtitle">Backoffice-оосоо шууд багц сонгон, секундын дотор ажилд оруулна. Багц бүр нэг төрлийн бүх провайдерыг нэгдсэн interface-ээр дамжуулна.</p>
+      </div>
+    </div>
+    <div class="filter-bar">
+      ${Object.entries(filters).map(([k, [l, c]]) => `<button class="filter-chip ${k === filter ? 'active' : ''}" onclick="renderMarketplace('${k}')">${l}<span class="count">${c}</span></button>`).join('')}
+      <div class="filter-spacer"></div>
+      <select class="select-sm"><option>Нэрээр эрэмбэлэх</option><option>Үнээр (бага→их)</option><option>Шинээр нэмэгдсэн</option></select>
+    </div>
+    <div class="packages-grid">${filtered.map(renderPackageCard).join('')}</div>`;
+}
+
+/* ==================== MY PACKAGES ==================== */
+function renderPackages() {
+  const usageData = {
+    verification: { used: 7820, limit: 10000, plan: 'Standard', renews: '01.05.2026' },
+    notification: { used: 84230, limit: 100000, plan: 'Growth', renews: '01.05.2026' },
+    payment: { used: 12, limit: 50000, plan: 'Sandbox', renews: '—' }
+  };
+  const active = [packages.find(p=>p.id==='verification'), packages.find(p=>p.id==='notification'), {...packages.find(p=>p.id==='payment'), mn: 'Төлбөрийн багц', en: 'Payment Package · Sandbox'}];
+  document.getElementById('view-packages').innerHTML = `
+    <div class="page-header">
+      <div class="page-header-text">
+        <div class="page-eyebrow">KFC Mongolia · Production</div>
+        <h1 class="page-title">Миний багцууд</h1>
+        <p class="page-subtitle">Идэвхтэй захиалгууд, хязгаар, хэрэглээний хэмжээг эндээс хянана уу.</p>
+      </div>
+      <button class="btn btn-primary" onclick="switchView('marketplace')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        Багц нэмэх
+      </button>
+    </div>
+    <div class="subs-list">
+      ${active.map(pkg => {
+        const u = usageData[pkg.id];
+        const pct = Math.min(100, (u.used / u.limit) * 100);
+        const warning = pct > 80;
+        return `
+          <div class="sub-card" style="--pkg-color: ${pkg.color}; --pkg-bg: ${pkg.bg};">
+            <div class="sub-icon">${pkg.icon}</div>
+            <div class="sub-info">
+              <h3>${pkg.mn}</h3>
+              <div class="sub-meta">
+                <span>${pkg.en}</span><span class="dot">·</span>
+                <span>${u.plan}</span><span class="dot">·</span>
+                <span>Сунгагдах: ${u.renews}</span>
+              </div>
+            </div>
+            <div class="sub-usage">
+              <div class="sub-usage-row">
+                <span>Хэрэглээ</span>
+                <span><strong>${u.used.toLocaleString('mn-MN')}</strong> / ${u.limit.toLocaleString('mn-MN')}</span>
+              </div>
+              <div class="sub-usage-bar"><div class="sub-usage-fill ${warning ? 'warning' : ''}" style="width: ${pct}%"></div></div>
+            </div>
+            <div class="sub-actions">
+              <button class="btn btn-secondary" onclick="openPackagePanel('${pkg.id}')">Удирдах</button>
+            </div>
+          </div>`;
+      }).join('')}
+    </div>`;
+}
+
+/* ==================== API KEYS ==================== */
+function renderApiKeys() {
+  document.getElementById('view-apikeys').innerHTML = `
+    <div class="page-header">
+      <div class="page-header-text">
+        <div class="page-eyebrow">Developer · Programmatic access</div>
+        <h1 class="page-title">API түлхүүр</h1>
+        <p class="page-subtitle">LinkOn API-д хандах түлхүүрүүдийг удирдана. Production болон Sandbox орчинд тусдаа түлхүүр үүсгэж, scope-оор хязгаарлана.</p>
+      </div>
+      <button class="btn btn-primary" onclick="openNewKeyModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        Шинэ түлхүүр
+      </button>
+    </div>
+    <div class="filter-bar">
+      <button class="filter-chip active">Бүгд<span class="count">${apiKeys.length}</span></button>
+      <button class="filter-chip">Production<span class="count">${apiKeys.filter(k=>k.env==='prod').length}</span></button>
+      <button class="filter-chip">Sandbox<span class="count">${apiKeys.filter(k=>k.env==='sandbox').length}</span></button>
+      <div class="filter-spacer"></div>
+      <button class="btn btn-secondary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Экспортлох
+      </button>
+    </div>
+    <div class="table-card">
+      <table class="data-table">
+        <thead>
+          <tr><th>Нэр</th><th>Түлхүүр</th><th>Орчин</th><th>Scope</th><th>Үүсгэсэн</th><th>Сүүлд ашигласан</th><th style="text-align:right">Үйлдэл</th></tr>
+        </thead>
+        <tbody>
+          ${apiKeys.map(k => `
+            <tr>
+              <td><strong>${k.name}</strong></td>
+              <td>
+                <span class="masked-key">
+                  <span>${k.prefix}</span><span class="dots">••••••••</span><span>${k.suffix}</span>
+                  <button onclick="showToast('Түлхүүр хуулагдлаа', 'success')" title="Хуулах">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  </button>
+                </span>
+              </td>
+              <td><span class="env-pill ${k.env === 'prod' ? 'prod' : 'sandbox'}">${k.env === 'prod' ? 'Production' : 'Sandbox'}</span></td>
+              <td>${k.scopes.map(s => `<span class="scope-tag">${s}</span>`).join('')}</td>
+              <td class="mono muted num">${k.created}</td>
+              <td class="mono muted">${k.lastUsed}</td>
+              <td>
+                <div class="action-icons">
+                  <button class="icon-sm" title="Rotate" onclick="showToast('Түлхүүр шинэчлэгдлээ', 'success')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                  </button>
+                  <button class="icon-sm danger" title="Revoke" onclick="showToast('Түлхүүр цуцлагдлаа', 'warning')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  </button>
+                </div>
+              </td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div style="margin-top:20px;">
+      <div class="alert accent">
+        <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <div class="alert-body">
+          <strong>Аюулгүй байдлын зөвлөмж</strong>
+          Түлхүүрээ client-side код эсвэл git repo-д хэзээ ч хатгахгүй байх. HashiCorp Vault эсвэл GitLab CI/CD secret-д хадгалж, 90 хоног тутамд автоматаар rotate хийх тохиргоотой байх нь LinkOn-ы baseline.
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ==================== WEBHOOKS ==================== */
+function renderWebhooks() {
+  document.getElementById('view-webhooks').innerHTML = `
+    <div class="page-header">
+      <div class="page-header-text">
+        <div class="page-eyebrow">Developer · Real-time events</div>
+        <h1 class="page-title">Webhook эндпойнт</h1>
+        <p class="page-subtitle">LinkOn нь таны endpoint рүү event илгээж, retry, signature verification, delivery log-ыг автоматаар хөтлөнө. Амжилтгүй webhook-ийг 72 цагийн туршид exponential backoff-оор дахин илгээнэ.</p>
+      </div>
+      <button class="btn btn-primary" onclick="showToast('Endpoint нэмэх цонх нээгдэж байна', 'success')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        Endpoint нэмэх
+      </button>
+    </div>
+    <div class="metrics-grid" style="grid-template-columns: repeat(3, 1fr);">
+      ${metricCard('Идэвхтэй endpoint', '4', '', '24 цагийн турш', 'neutral', '#16653c', [1,2,3,3,4,4,4])}
+      ${metricCard('Event (өнөөдөр)', '2,847', '', '+340 өчигдрөөс', 'up', '#c2410c', [8,10,12,14,18,22,28])}
+      ${metricCard('Амжилтын түвшин', '98.4', '%', '1 endpoint fail', 'down', '#854d0e', [20,19,18,20,18,15,18])}
+    </div>
+
+    <div class="section">
+      <div class="section-header"><div class="section-title">Бүртгэгдсэн endpoint-ууд</div></div>
+      <div class="table-card">
+        <table class="data-table">
+          <thead><tr><th>URL</th><th>Event</th><th>Төлөв</th><th>Амжилт</th><th>Сүүлд</th><th style="text-align:right">Үйлдэл</th></tr></thead>
+          <tbody>
+            ${webhooks.map(w => `
+              <tr>
+                <td class="mono" style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${w.url}</td>
+                <td>${w.events.slice(0,2).map(e=>`<span class="scope-tag">${e}</span>`).join('')}${w.events.length>2?`<span class="scope-tag" style="border-style:dashed">+${w.events.length-2}</span>`:''}</td>
+                <td><span class="env-pill ${w.status==='healthy'?'success':'prod'}">${w.status==='healthy'?'Healthy':'Failing'}</span></td>
+                <td class="mono num" style="color:${w.success>95?'var(--success)':'var(--error)'};font-weight:500;">${w.success}%</td>
+                <td class="mono muted">${w.lastDelivery}</td>
+                <td>
+                  <div class="action-icons">
+                    <button class="icon-sm" title="Resend" onclick="showToast('Event дахин илгээгдлээ', 'success')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"/></svg></button>
+                    <button class="icon-sm" title="Edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                    <button class="icon-sm danger" title="Remove" onclick="showToast('Endpoint цуцлагдлаа', 'warning')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6"/></svg></button>
+                  </div>
+                </td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header"><div class="section-title">Сүүлийн delivery</div></div>
+      <div class="table-card">
+        <table class="data-table">
+          <thead><tr><th>Event ID</th><th>Type</th><th>Endpoint</th><th>Status</th><th>Duration</th><th>Retry</th><th>Хугацаа</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">evt_2dH7k1</td><td><span class="scope-tag">payment.succeeded</span></td><td class="mono muted">api.kfc.mn/hooks/...</td><td><span class="env-pill success">200 OK</span></td><td class="mono num">142ms</td><td class="mono muted">—</td><td class="mono muted">3 мин өмнө</td></tr>
+            <tr><td class="mono">evt_2dH7j9</td><td><span class="scope-tag">notification.delivered</span></td><td class="mono muted">ops.kfc.mn/webhook/...</td><td><span class="env-pill success">200 OK</span></td><td class="mono num">98ms</td><td class="mono muted">—</td><td class="mono muted">5 мин өмнө</td></tr>
+            <tr><td class="mono">evt_2dH7i2</td><td><span class="scope-tag">payment.failed</span></td><td class="mono muted">staging.kfc.mn/hooks/...</td><td><span class="env-pill prod">503</span></td><td class="mono muted">—</td><td class="mono num" style="color:var(--warning)">2/5</td><td class="mono muted">12 мин өмнө</td></tr>
+            <tr><td class="mono">evt_2dH7h5</td><td><span class="scope-tag">verify.completed</span></td><td class="mono muted">analytics.kfc.mn/...</td><td><span class="env-pill success">200 OK</span></td><td class="mono num">211ms</td><td class="mono muted">—</td><td class="mono muted">22 мин өмнө</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+/* ==================== DOCS ==================== */
+function renderDocs() {
+  const categories = [
+    { icon: '<path d="M5 12h14M12 5l7 7-7 7"/>', title: 'Эхлэл', desc: '15 минутад анхны API дуудлагаа амжилттай хийнэ.', count: '8 нийтлэл' },
+    { icon: '<path d="M4 7h16l-1 10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 7z"/><path d="M8 7V5a4 4 0 0 1 8 0v2"/>', title: 'Багцууд', desc: 'Payment, Verification, Notification, Banking гарын авлага.', count: '24 нийтлэл' },
+    { icon: '<path d="M12 2l3 7h7l-5.5 4.5L18 22l-6-4-6 4 1.5-8.5L2 9h7z"/>', title: 'API Reference', desc: 'Endpoint, параметр, response схем, алдааны кодууд.', count: '120+ endpoint' },
+    { icon: '<path d="M9 2L5 6v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6l-4-4H9z"/><path d="M14 2v4h4"/>', title: 'SDK', desc: 'TypeScript, Python, Go, PHP, Java албан ёсны SDK.', count: '5 хэл' },
+    { icon: '<path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><circle cx="18" cy="5" r="3"/>', title: 'Webhooks', desc: 'Event subscription, signature verification, retry тохиргоо.', count: '12 нийтлэл' },
+    { icon: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>', title: 'Аюулгүй байдал', desc: 'Best practice, compliance, data retention бодлого.', count: '10 нийтлэл' }
+  ];
+  document.getElementById('view-docs').innerHTML = `
+    <div class="page-header">
+      <div class="page-header-text">
+        <div class="page-eyebrow">Developer · Documentation</div>
+        <h1 class="page-title">LinkOn документ</h1>
+        <p class="page-subtitle">SDK, API reference, багц бүрийн гарын авлага, integration жишээнүүдийг нэг дороос. Монгол болон англи хэлээр.</p>
+      </div>
+    </div>
+    <div class="docs-hero">
+      <div class="docs-hero-inner">
+        <h2>Та юу хайж байна вэ?</h2>
+        <p>"Qpay integration", "webhook retry policy", "SDK typescript" гэх мэт түлхүүр үгээр хайна уу.</p>
+        <div class="docs-search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input class="docs-search-input" type="text" placeholder="Документ хайх...">
+        </div>
+      </div>
+    </div>
+    <div class="docs-categories">
+      ${categories.map(c => `
+        <div class="doc-category" onclick="showToast('${c.title} нээгдэж байна', 'success')">
+          <div class="doc-category-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${c.icon}</svg></div>
+          <h3>${c.title}</h3>
+          <p>${c.desc}</p>
+          <div class="doc-category-meta">${c.count} · Сүүлд: 3 өдөр өмнө</div>
+        </div>`).join('')}
+    </div>
+    <div class="docs-lists">
+      <div class="doc-list">
+        <div class="doc-list-header">Алдартай нийтлэлүүд</div>
+        ${['Qpay merchant ID тохируулах','Webhook signature шалгах (HMAC SHA-256)','Rate limit error-оос сэргийлэх','Sandbox → Production шилжилт','Idempotency key яагаад чухал вэ'].map((t,i)=>`
+          <div class="doc-list-item" onclick="showToast('Нийтлэл нээгдэж байна', 'success')">
+            <div class="doc-list-item-title">${t}</div>
+            <div class="doc-list-item-meta">${[2140,1821,1503,1255,980][i].toLocaleString()} уншилт</div>
+          </div>`).join('')}
+      </div>
+      <div class="doc-list">
+        <div class="doc-list-header">Сүүлд шинэчлэгдсэн</div>
+        ${[['Banking Package v2.3 changelog','2 цаг өмнө'],['SDK @linkon/sdk v1.8.0','1 өдөр өмнө'],['OAuth2 token refresh flow','3 өдөр өмнө'],['Error code 409: conflict','5 өдөр өмнө'],['Multi-tenant isolation model','1 долоо хоног өмнө']].map(([t,time])=>`
+          <div class="doc-list-item" onclick="showToast('Нийтлэл нээгдэж байна', 'success')">
+            <div class="doc-list-item-title">${t}</div>
+            <div class="doc-list-item-meta">${time}</div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+/* ==================== USAGE ==================== */
+function renderUsage() {
+  const costs = [
+    { color: '#1d4ed8', name: 'Verification Package', usage: '7,820 шалгалт', amount: '₮150,000' },
+    { color: '#16653c', name: 'Notification Package', usage: '84,230 мессеж', amount: '₮240,000' },
+    { color: '#c2410c', name: 'Payment Package (Sandbox)', usage: '12 req', amount: '₮0' },
+    { color: '#686560', name: 'Нэмэлт (bandwidth, storage)', usage: '—', amount: '₮60,000' }
+  ];
+  document.getElementById('view-usage').innerHTML = `
+    <div class="page-header">
+      <div class="page-header-text">
+        <div class="page-eyebrow">Захиргаа · Billing dashboard</div>
+        <h1 class="page-title">Хэрэглээ ба төлбөр</h1>
+        <p class="page-subtitle">API хэрэглээ, багц тус бүрийн зардал, нэхэмжлэхийн түүхийг эндээс хянана. Төлбөрийн өдрөөс 3 өдрийн өмнө шинэ нэхэмжлэх burmaa.l@tavanbogd.com хаяг руу автоматаар илгээгдэнэ.</p>
+      </div>
+      <button class="btn btn-secondary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        CSV
+      </button>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-head">
+        <div style="flex:1">
+          <div class="chart-title">API дуудлага · өдөр тутам</div>
+          <div class="chart-meta">Апрель 1 — 17, 2026 · KFC Mongolia</div>
+          <div class="chart-big-num">152,847<span class="suffix">дуудлага</span></div>
+          <div class="chart-legend">
+            <div class="chart-legend-item"><span class="chart-legend-dot" style="background:#1d4ed8"></span> Verification</div>
+            <div class="chart-legend-item"><span class="chart-legend-dot" style="background:#16653c"></span> Notification</div>
+            <div class="chart-legend-item"><span class="chart-legend-dot" style="background:#c2410c"></span> Payment</div>
+          </div>
+        </div>
+        <div class="chart-tabs">
+          <button class="chart-tab">7 өдөр</button>
+          <button class="chart-tab active">17 өдөр</button>
+          <button class="chart-tab">90 өдөр</button>
+        </div>
+      </div>
+      <svg class="chart-svg" viewBox="0 0 760 200" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="g1" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#1d4ed8" stop-opacity="0.25"/><stop offset="100%" stop-color="#1d4ed8" stop-opacity="0"/></linearGradient>
+          <linearGradient id="g2" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#16653c" stop-opacity="0.3"/><stop offset="100%" stop-color="#16653c" stop-opacity="0"/></linearGradient>
+        </defs>
+        ${[1,2,3].map(i => `<line x1="0" x2="760" y1="${i * 50}" y2="${i * 50}" stroke="#e2dcc9" stroke-width="1" stroke-dasharray="2 4"/>`).join('')}
+        <path d="M0,165 L45,155 L90,135 L135,150 L180,125 L225,110 L270,115 L315,95 L360,80 L405,90 L450,70 L495,55 L540,65 L585,45 L630,35 L675,40 L720,25 L760,30 L760,200 L0,200 Z" fill="url(#g2)"/>
+        <path d="M0,165 L45,155 L90,135 L135,150 L180,125 L225,110 L270,115 L315,95 L360,80 L405,90 L450,70 L495,55 L540,65 L585,45 L630,35 L675,40 L720,25 L760,30" fill="none" stroke="#16653c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M0,185 L45,180 L90,170 L135,175 L180,160 L225,150 L270,155 L315,140 L360,135 L405,143 L450,125 L495,113 L540,120 L585,105 L630,100 L675,103 L720,93 L760,95 L760,200 L0,200 Z" fill="url(#g1)"/>
+        <path d="M0,185 L45,180 L90,170 L135,175 L180,160 L225,150 L270,155 L315,140 L360,135 L405,143 L450,125 L495,113 L540,120 L585,105 L630,100 L675,103 L720,93 L760,95" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M0,196 L45,197 L90,194 L135,195 L180,192 L225,194 L270,190 L315,188 L360,186 L405,189 L450,184 L495,182 L540,184 L585,179 L630,177 L675,180 L720,174 L760,176" fill="none" stroke="#c2410c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <div class="cost-breakdown">
+      <div class="cost-list">
+        <div class="cost-list-head"><span>Зардлын задаргаа · Апрель 2026</span><span class="mono muted num">17 өдөр</span></div>
+        ${costs.map(c => `
+          <div class="cost-row">
+            <div class="cost-swatch" style="background:${c.color}"></div>
+            <div><div class="cost-name">${c.name}</div><div class="cost-usage">${c.usage}</div></div>
+            <div class="cost-amount">${c.amount}</div>
+          </div>`).join('')}
+        <div class="cost-row">
+          <div></div>
+          <div class="cost-name"><strong>НИЙТ (VAT орсон)</strong></div>
+          <div class="cost-amount" style="font-size:15px;">₮2,450,000</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="sidebar-card">
+          <div class="sidebar-card-label">Дараагийн нэхэмжлэх</div>
+          <div class="sidebar-card-value">₮2,450,000</div>
+          <div class="sidebar-card-meta">01.05.2026-нд төлөгдөнө</div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;">Өмнө нь төлөх</button>
+        </div>
+        <div class="sidebar-card">
+          <div class="sidebar-card-label" style="margin-bottom:10px;">Сүүлийн нэхэмжлэхүүд</div>
+          ${[['INV-2026-03','₮2,270,000'],['INV-2026-02','₮1,890,000'],['INV-2026-01','₮1,640,000']].map(([id,amt])=>`
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border-subtle);font-size:12.5px;">
+              <div class="mono" style="font-weight:500;">${id}</div>
+              <div style="text-align:right;"><div class="mono num" style="font-weight:500;">${amt}</div><div style="font-size:10.5px;color:var(--success);">Төлөгдсөн</div></div>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ==================== AUDIT ==================== */
+function renderAudit() {
+  document.getElementById('view-audit').innerHTML = `
+    <div class="page-header">
+      <div class="page-header-text">
+        <div class="page-eyebrow">Захиргаа · Security & compliance</div>
+        <h1 class="page-title">Аудит лог</h1>
+        <p class="page-subtitle">Багц захиалга, API түлхүүр үүсгэх, тохиргоо өөрчлөх гэх мэт бүх мэдрэмтгий үйлдэл tamper-evident байдлаар tenant · хэрэглэгч · үйлдэл гэсэн 3 талт тэмдэглэгдэж, 365 хоног хадгалагдана.</p>
+      </div>
+      <button class="btn btn-secondary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        SIEM экспорт
+      </button>
+    </div>
+    <div class="filter-bar">
+      <button class="filter-chip active">Бүгд<span class="count">${auditLogs.length}</span></button>
+      <button class="filter-chip">Амжилттай<span class="count">${auditLogs.filter(l=>l.status==='success').length}</span></button>
+      <button class="filter-chip">Амжилтгүй<span class="count">${auditLogs.filter(l=>l.status==='failed').length}</span></button>
+      <div class="filter-spacer"></div>
+      <select class="select-sm"><option>Бүх хэрэглэгч</option><option>Amaraa</option><option>burmaa.l</option><option>system</option></select>
+      <select class="select-sm"><option>24 цаг</option><option>7 өдөр</option><option>30 өдөр</option></select>
+    </div>
+    <div class="table-card">
+      <table class="data-table">
+        <thead><tr><th>Хугацаа (UTC)</th><th>Хэрэглэгч</th><th>Үйлдэл</th><th>Нөөц</th><th>IP</th><th>Төлөв</th></tr></thead>
+        <tbody>
+          ${auditLogs.map(l => `
+            <tr>
+              <td class="mono muted num">${l.ts}</td>
+              <td><strong>${l.user}</strong></td>
+              <td><span class="scope-tag">${l.action}</span></td>
+              <td class="mono">${l.resource}</td>
+              <td class="mono muted">${l.ip}</td>
+              <td><span class="env-pill ${l.status==='success'?'success':'prod'}">${l.status}</span></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div style="margin-top:16px;">
+      <div class="alert info">
+        <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <div class="alert-body">Аудит лог Loki + PostgreSQL-д хадгалагдаж, цаг бүр Splunk/SIEM руу стриминг хийгддэг. Архивласан бичлэгийг SHA-256 hash-аар шалгах боломжтой.</div>
+      </div>
+    </div>`;
+}
+
+/* ==================== SETTINGS ==================== */
+let activeSettingsTab = 'general';
+function renderSettings() {
+  const tabs = [
+    { id: 'general', label: 'Ерөнхий' },
+    { id: 'team', label: 'Баг хамт олон' },
+    { id: 'security', label: 'Аюулгүй байдал' },
+    { id: 'billing', label: 'Төлбөр' },
+    { id: 'notifications', label: 'Мэдэгдэл' },
+    { id: 'integrations', label: 'Холболт' }
+  ];
+  const panels = {
+    general: `
+      <h2>Ерөнхий тохиргоо</h2>
+      <p class="panel-desc">Байгууллага, tenant болон цагийн бүсийн суурь мэдээлэл.</p>
+      <div class="settings-group">
+        <h3>Байгууллагын мэдээлэл</h3>
+        <p class="hint">LinkOn дахь tenant-ын нэр болон хураангуй. Tenant ID нь бүх API request-д илэрдэг.</p>
+        <div class="form-row"><label>Байгууллагын нэр</label><input type="text" value="KFC Mongolia LLC"></div>
+        <div class="form-row"><label>Tenant ID <span class="opt">өөрчлөгдөхгүй</span></label><input type="text" value="tn_kfc_mn_001" readonly style="font-family:var(--font-mono);color:var(--text-muted);"></div>
+        <div class="form-row"><label>Холбоо барих и-мэйл</label><input type="email" value="ops@kfc.mn"></div>
+        <div class="form-row"><label>Цагийн бүс</label><select><option>Asia/Ulaanbaatar (UTC+8)</option><option>UTC</option><option>Asia/Tokyo (UTC+9)</option></select></div>
+      </div>
+      <div class="settings-group">
+        <h3>Default environment</h3>
+        <p class="hint">Шинэ API түлхүүр үүсгэхэд default-оор сонгогдох орчин.</p>
+        <div class="form-row"><label>Анхдагч орчин</label><select><option>Production</option><option>Sandbox</option></select></div>
+      </div>`,
+    team: `
+      <h2>Баг хамт олон</h2>
+      <p class="panel-desc">Энэ tenant-д хандах эрхтэй хэрэглэгчид. Role-оор үндсэн эрхийг хязгаарлана.</p>
+      <div class="settings-group">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <h3 style="margin-bottom:0;">${teamMembers.length} гишүүн</h3>
+          <button class="btn btn-primary" onclick="showToast('Урилгын цонх нээгдэж байна', 'success')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+            Урих
+          </button>
+        </div>
+        ${teamMembers.map(m => `
+          <div class="team-member">
+            <div class="team-avatar" style="background:${m.color};">${m.name[0]}</div>
+            <div class="team-info"><div class="team-name">${m.name}</div><div class="team-email">${m.email}</div></div>
+            <select class="select-sm">${['Owner','Admin','Developer','Billing','Viewer'].map(r=>`<option ${m.role===r?'selected':''}>${r}</option>`).join('')}</select>
+            <button class="icon-sm danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6"/></svg></button>
+          </div>`).join('')}
+      </div>`,
+    security: `
+      <h2>Аюулгүй байдал</h2>
+      <p class="panel-desc">MFA, IP allowlist, session timeout тохиргоо.</p>
+      <div class="settings-group">
+        <h3>Хоёр шаттай нэвтрэлт (MFA)</h3>
+        <p class="hint">Байгууллагын бүх гишүүдэд MFA албадлагатай эсэх.</p>
+        <div class="form-row" style="grid-template-columns:160px auto 1fr;"><label>MFA албадлагатай</label><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label><span style="font-size:12px;color:var(--success);font-weight:500;">Идэвхтэй</span></div>
+        <div class="form-row"><label>Зөвшөөрөгдсөн арга</label><select><option>TOTP (Google Authenticator, Authy)</option><option>SMS</option><option>TOTP + SMS</option></select></div>
+      </div>
+      <div class="settings-group">
+        <h3>IP Allowlist</h3>
+        <p class="hint">Production API түлхүүр зөвхөн эдгээр IP-ээс хүсэлт авна. Хоосон бол бүх IP-ээс зөвшөөрнө.</p>
+        <div class="form-row"><label>IP хаягууд</label><input type="text" value="103.48.22.0/24, 202.131.224.8" style="font-family:var(--font-mono);"></div>
+      </div>
+      <div class="settings-group">
+        <h3>Session</h3>
+        <div class="form-row"><label>Idle timeout</label><select><option>30 минут</option><option>1 цаг</option><option selected>4 цаг</option><option>8 цаг</option></select></div>
+        <div class="form-row" style="grid-template-columns:160px auto 1fr;"><label>Device сануулах</label><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label><span style="font-size:12px;color:var(--text-muted);">Шинэ device нэвтрэхэд email</span></div>
+      </div>`,
+    billing: `
+      <h2>Төлбөрийн тохиргоо</h2>
+      <p class="panel-desc">Төлбөр тооцоо болон нэхэмжлэхийн мэдээлэл.</p>
+      <div class="settings-group">
+        <h3>Төлбөр хариуцагч</h3>
+        <div class="form-row"><label>Нэр</label><input type="text" value="Л.Бурмаа"></div>
+        <div class="form-row"><label>И-мэйл</label><input type="email" value="burmaa.l@tavanbogd.com"></div>
+        <div class="form-row"><label>РД / VAT</label><input type="text" value="5012345678"></div>
+      </div>
+      <div class="settings-group">
+        <h3>Нэхэмжлэх</h3>
+        <div class="form-row" style="grid-template-columns:160px auto 1fr;"><label>И-мэйлээр авах</label><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label><span></span></div>
+        <div class="form-row" style="grid-template-columns:160px auto 1fr;"><label>Auto-pay</label><label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label><span style="font-size:12px;color:var(--text-muted);">Татгалзсан</span></div>
+        <div class="form-row"><label>Давтамж</label><select><option>Сар бүр</option><option>Улирал бүр</option><option>Жил</option></select></div>
+      </div>`,
+    notifications: `
+      <h2>Мэдэгдлийн тохиргоо</h2>
+      <p class="panel-desc">Ямар тохиолдолд хэзээ мэдэгдэл авахаа удирдана.</p>
+      <div class="settings-group">
+        <h3>И-мэйл мэдэгдэл</h3>
+        ${[['Багц provisioned болох',true],['Rate limit ойртох (80%)',true],['Webhook delivery failed',true],['Шинэ нэхэмжлэх',true],['Security alert (шинэ IP, MFA алдаа)',true],['Сарын SLA тайлан',false]].map(([l,v])=>`
+          <div class="form-row" style="grid-template-columns:1fr auto;padding:6px 0;"><label>${l}</label><label class="toggle"><input type="checkbox" ${v?'checked':''}><span class="toggle-slider"></span></label></div>`).join('')}
+      </div>
+      <div class="settings-group">
+        <h3>Slack integration</h3>
+        <p class="hint">Мэдэгдлийг Slack channel руу шууд илгээнэ.</p>
+        <div class="form-row"><label>Webhook URL</label><input type="text" placeholder="https://hooks.slack.com/services/..." style="font-family:var(--font-mono);"></div>
+      </div>`,
+    integrations: `
+      <h2>Гадаад холболт</h2>
+      <p class="panel-desc">LinkOn-д холбогдож байгаа гуравдагч системүүд.</p>
+      <div class="settings-group">
+        ${[['GitLab CI/CD','Connected · 2 pipeline','#6d4aff','G'],['HashiCorp Vault','Connected · Production','#111','V'],['Grafana Cloud','Connected','#f46800','Gr'],['Slack Workspace','Disconnected','#4a154b','S'],['PagerDuty','Disconnected','#06ac38','P']].map(([name,status,color,letter])=>`
+          <div style="display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--border-subtle);">
+            <div style="width:32px;height:32px;border-radius:7px;background:${color};color:white;display:grid;place-items:center;font-weight:600;font-size:12px;">${letter}</div>
+            <div><div style="font-weight:500;font-size:13px;">${name}</div><div style="font-size:11.5px;color:${status.startsWith('Connected')?'var(--success)':'var(--text-muted)'};font-family:var(--font-mono);margin-top:1px;">${status}</div></div>
+            <button class="btn btn-secondary">${status.startsWith('Connected')?'Тохируулах':'Холбох'}</button>
+          </div>`).join('')}
+      </div>`
+  };
+  document.getElementById('view-settings').innerHTML = `
+    <div class="page-header">
+      <div class="page-header-text">
+        <div class="page-eyebrow">Захиргаа · Organization</div>
+        <h1 class="page-title">Тохиргоо</h1>
+        <p class="page-subtitle">Байгууллага, баг хамт олон, аюулгүй байдал, төлбөр, холболтын тохиргоог эндээс удирдана.</p>
+      </div>
+    </div>
+    <div class="settings-layout">
+      <div class="settings-nav">
+        ${tabs.map(t=>`<div class="settings-nav-item ${t.id===activeSettingsTab?'active':''}" onclick="switchSettingsTab('${t.id}')">${t.label}</div>`).join('')}
+      </div>
+      <div class="settings-panel">${panels[activeSettingsTab]}</div>
+    </div>`;
+}
+function switchSettingsTab(tab) { activeSettingsTab = tab; renderSettings(); }
+
+/* ==================== PANEL & MODAL ==================== */
+function openPackagePanel(pkgId) {
+  const pkg = packages.find(p => p.id === pkgId);
+  if (!pkg) return;
+  const hero = document.getElementById('panel-hero');
+  const body = document.getElementById('panel-body');
+  const actions = document.getElementById('panel-actions');
+  hero.style.setProperty('--pkg-color', pkg.color);
+  hero.style.setProperty('--pkg-bg', pkg.bg);
+  hero.innerHTML = `<div class="panel-hero-icon">${pkg.icon}</div><h2>${pkg.mn}</h2><div class="hero-en">${pkg.en}</div><p>${pkg.desc}</p>`;
+  const providersHTML = pkg.providers.map(p => `<div class="provider-item"><div class="provider-avatar">${p.code}</div><div class="provider-details"><div class="provider-title">${p.name}</div><div class="provider-sub">${p.sub}</div></div></div>`).join('');
+  const plansHTML = pkg.plans.map(pl => `<div class="plan ${pl.selected?'selected':''} ${pl.featured?'featured':''}" onclick="selectPlan(this)"><div class="plan-name">${pl.name}</div><div class="plan-price">${pl.price}<span class="period">${pl.period}</span></div><div class="plan-limit">${pl.limit}</div></div>`).join('');
+  const legalBlock = pkg.requiresContract ? `<div class="legal-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><div class="legal-note-text"><strong>Production-д ашиглахын тулд гэрээ шаардлагатай</strong>Tenant тус бүр тусдаа merchant гэрээтэй байна. Sandbox шууд ажиллана; production credential легал багийн баталгаажуулалтаар 2-3 ажлын өдөрт идэвхжинэ.</div></div>` : '';
+  body.innerHTML = `${legalBlock}<div class="panel-section"><h3>Багц доторх провайдерууд</h3><div class="providers-grid">${providersHTML}</div></div><div class="panel-section"><h3>Төлбөрийн төлөвлөгөө</h3><div class="plans-grid">${plansHTML}</div></div><div class="panel-section"><h3>Интеграцын жишээ</h3><div class="code-preview-wrap"><div class="code-header"><span>TypeScript · @linkon/sdk</span><button class="code-copy" onclick="showToast('Код хуулагдлаа', 'success')">Хуулах</button></div><div class="code-preview"><pre>${pkg.code}</pre></div></div></div>`;
+  const isActive = pkg.status === 'active';
+  actions.innerHTML = isActive ? `<button class="btn btn-secondary">Түр зогсоох</button><button class="btn btn-primary" onclick="showToast('Тохиргоо хадгалагдлаа', 'success')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Хадгалах</button>` : `<button class="btn btn-secondary">Sandbox</button><button class="btn btn-primary" onclick="showToast('Багц захиалагдлаа · Provisioning эхэллээ', 'success')">Захиалах<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>`;
+  document.getElementById('panel-backdrop').classList.add('open');
+  document.getElementById('detail-panel').classList.add('open');
+}
+function closePanel() { document.getElementById('panel-backdrop').classList.remove('open'); document.getElementById('detail-panel').classList.remove('open'); }
+function selectPlan(el) { el.parentElement.querySelectorAll('.plan').forEach(p=>p.classList.remove('selected')); el.classList.add('selected'); }
+
+function openNewKeyModal() {
+  document.getElementById('modal').innerHTML = `
+    <div class="modal-head">
+      <h3>Шинэ API түлхүүр</h3>
+      <p>Түлхүүр үүссэний дараа ганц удаа харагдана — нууц газар хадгална уу.</p>
+    </div>
+    <div class="modal-body">
+      <div class="form-row" style="grid-template-columns:1fr;gap:6px;padding:10px 0;"><label>Нэр</label><input type="text" placeholder="жишээ: Backend Service"></div>
+      <div class="form-row" style="grid-template-columns:1fr;gap:6px;padding:10px 0;"><label>Орчин</label><select><option>Production (lk_live_)</option><option>Sandbox (lk_test_)</option></select></div>
+      <div class="form-row" style="grid-template-columns:1fr;gap:6px;padding:10px 0;"><label>Scope</label><select><option>Бүрэн хандалт (*)</option><option>Зөвхөн уншилт (*.read)</option><option>Тодорхой багц</option></select></div>
+      <div class="form-row" style="grid-template-columns:1fr;gap:6px;padding:10px 0;"><label>Хугацаа</label><select><option>Хязгааргүй</option><option>30 өдөр</option><option>90 өдөр (санал болгож буй)</option><option>365 өдөр</option></select></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-secondary" onclick="closeModal()">Цуцлах</button>
+      <button class="btn btn-primary" onclick="closeModal(); showToast('Шинэ API түлхүүр үүсгэгдлээ', 'success')">Үүсгэх</button>
+    </div>`;
+  document.getElementById('modal-backdrop').classList.add('open');
+}
+function closeModal() { document.getElementById('modal-backdrop').classList.remove('open'); }
+
+/* ==================== COMMAND PALETTE ==================== */
+const commands = [
+  { group: 'Очих', items: [
+    { label: 'Тойм', icon: 'M3 3v18h18M7 15l4-4 4 4 6-6', action: () => switchView('overview') },
+    { label: 'Marketplace', icon: 'M4 7h16l-1 10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 7zM8 7V5a4 4 0 0 1 8 0v2', action: () => switchView('marketplace') },
+    { label: 'Миний багцууд', icon: 'M3 9l9-6 9 6v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9zM9 22V12h6v10', action: () => switchView('packages') },
+    { label: 'API түлхүүр', icon: 'M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777z', action: () => switchView('apikeys') },
+    { label: 'Webhook', icon: 'M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7', action: () => switchView('webhooks') },
+    { label: 'Документ', icon: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z', action: () => switchView('docs') },
+    { label: 'Хэрэглээ ба төлбөр', icon: 'M3 3v18h18M7 15l4-4 4 4 6-6', action: () => switchView('usage') },
+    { label: 'Аудит лог', icon: 'M12 2l9 4v6c0 5-4 9-9 10-5-1-9-5-9-10V6l9-4z', action: () => switchView('audit') },
+    { label: 'Тохиргоо', icon: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', action: () => switchView('settings') }
+  ]},
+  { group: 'Үүсгэх', items: [
+    { label: 'Шинэ API түлхүүр', icon: 'M12 5v14M5 12h14', hint: '⌘N', action: () => openNewKeyModal() },
+    { label: 'Webhook endpoint нэмэх', icon: 'M12 5v14M5 12h14', action: () => showToast('Endpoint нэмэх цонх нээгдэж байна', 'success') },
+    { label: 'Багийн гишүүн урих', icon: 'M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2', action: () => { switchView('settings'); switchSettingsTab('team'); } }
+  ]},
+  { group: 'Багц', items: [
+    { label: 'Payment багц нээх', icon: 'M12 2l3 7h7l-5.5 4.5L18 22l-6-4-6 4 1.5-8.5L2 9h7z', action: () => openPackagePanel('payment') },
+    { label: 'Verification багц нээх', icon: 'M9 12l2 2 4-4', action: () => openPackagePanel('verification') },
+    { label: 'Notification багц нээх', icon: 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9', action: () => openPackagePanel('notification') },
+    { label: 'Banking багц нээх', icon: 'M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11', action: () => openPackagePanel('banking') }
+  ]}
+];
+
+let cmdActiveIndex = 0;
+let cmdFilteredItems = [];
+
+function openCmdPalette() {
+  document.getElementById('cmd-backdrop').classList.add('open');
+  document.getElementById('cmd-input').value = '';
+  renderCmdResults('');
+  setTimeout(() => document.getElementById('cmd-input').focus(), 50);
+}
+function closeCmdPalette() {
+  document.getElementById('cmd-backdrop').classList.remove('open');
+}
+function renderCmdResults(query) {
+  const q = query.toLowerCase().trim();
+  const results = document.getElementById('cmd-results');
+  cmdFilteredItems = [];
+  let html = '';
+  commands.forEach(group => {
+    const matches = group.items.filter(item => !q || item.label.toLowerCase().includes(q));
+    if (matches.length === 0) return;
+    html += `<div class="cmd-group-label">${group.group}</div>`;
+    matches.forEach(item => {
+      const idx = cmdFilteredItems.length;
+      cmdFilteredItems.push(item);
+      html += `<div class="cmd-item ${idx === cmdActiveIndex ? 'active' : ''}" data-idx="${idx}" onclick="executeCmd(${idx})">
+        <div class="cmd-item-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="${item.icon}"/></svg></div>
+        <div class="cmd-item-label">${item.label}</div>
+        ${item.hint ? `<div class="cmd-item-hint">${item.hint}</div>` : ''}
+      </div>`;
+    });
+  });
+  if (cmdFilteredItems.length === 0) {
+    html = `<div style="padding:24px;text-align:center;color:var(--text-muted);font-size:13px;">Үр дүн олдсонгүй</div>`;
+  }
+  results.innerHTML = html;
+}
+function executeCmd(idx) {
+  const item = cmdFilteredItems[idx];
+  if (item && item.action) {
+    closeCmdPalette();
+    setTimeout(() => item.action(), 150);
+  }
+}
+function cmdNav(dir) {
+  if (cmdFilteredItems.length === 0) return;
+  cmdActiveIndex = (cmdActiveIndex + dir + cmdFilteredItems.length) % cmdFilteredItems.length;
+  document.querySelectorAll('.cmd-item').forEach(el => el.classList.remove('active'));
+  const el = document.querySelector(`.cmd-item[data-idx="${cmdActiveIndex}"]`);
+  if (el) { el.classList.add('active'); el.scrollIntoView({ block: 'nearest' }); }
+}
+
+/* ==================== NAV ==================== */
+const viewLabels = { overview:'Тойм', marketplace:'Marketplace', packages:'Миний багцууд', apikeys:'API түлхүүр', webhooks:'Webhook', docs:'Документ', usage:'Хэрэглээ ба төлбөр', audit:'Аудит лог', settings:'Тохиргоо' };
+const renderers = { overview:renderOverview, marketplace:()=>renderMarketplace(), packages:renderPackages, apikeys:renderApiKeys, webhooks:renderWebhooks, docs:renderDocs, usage:renderUsage, audit:renderAudit, settings:renderSettings };
+
+function switchView(view) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item[data-view]').forEach(n => n.classList.remove('active'));
+  const viewEl = document.getElementById('view-' + view);
+  if (viewEl) viewEl.classList.add('active');
+  const navEl = document.querySelector(`.nav-item[data-view="${view}"]`);
+  if (navEl) navEl.classList.add('active');
+  document.getElementById('breadcrumb-view').textContent = viewLabels[view] || '';
+  if (renderers[view]) renderers[view]();
+  document.querySelector('.content').scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ==================== TOAST ==================== */
+const toastIcons = {
+  success: '<polyline points="20 6 9 17 4 12"/>',
+  warning: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+  error: '<circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>'
+};
+function showToast(text, type = 'success') {
+  const stack = document.getElementById('toast-stack');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">${toastIcons[type]}</svg><span>${text}</span>`;
+  stack.appendChild(el);
+  setTimeout(() => { el.classList.add('removing'); setTimeout(() => el.remove(), 200); }, 2400);
+}
+
+/* ==================== INIT ==================== */
+document.addEventListener('DOMContentLoaded', () => {
+  renderOverview(); renderMarketplace(); renderPackages(); renderApiKeys();
+  renderWebhooks(); renderDocs(); renderUsage(); renderAudit(); renderSettings();
+
+  document.querySelectorAll('.nav-item[data-view]').forEach(nav => {
+    nav.addEventListener('click', () => switchView(nav.dataset.view));
+  });
+  document.getElementById('panel-backdrop').addEventListener('click', closePanel);
+  document.getElementById('modal-backdrop').addEventListener('click', e => { if (e.target.id === 'modal-backdrop') closeModal(); });
+  document.getElementById('cmd-backdrop').addEventListener('click', e => { if (e.target.id === 'cmd-backdrop') closeCmdPalette(); });
+  document.getElementById('cmd-input').addEventListener('input', e => { cmdActiveIndex = 0; renderCmdResults(e.target.value); });
+  document.getElementById('cmd-input').addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); cmdNav(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); cmdNav(-1); }
+    else if (e.key === 'Enter') { e.preventDefault(); executeCmd(cmdActiveIndex); }
+  });
+
+  document.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); openCmdPalette(); }
+    else if (e.key === 'Escape') { closePanel(); closeModal(); closeCmdPalette(); }
+  });
+});
+</script>
+</body>
+</html>
